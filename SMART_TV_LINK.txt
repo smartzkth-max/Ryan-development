@@ -1,0 +1,11 @@
+Smart TV link after GitHub upload:
+
+https://smartzkth-max.github.io/Bryan-Daily-Quiz/ryan-100-reading-topics/
+
+Root link:
+
+https://smartzkth-max.github.io/Bryan-Daily-Quiz/
+
+Upload the unzipped package contents to the root of this GitHub repository:
+
+smartzkth-max/Bryan-Daily-Quiz

@@ -1,0 +1,3761 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <title>Ryan 100 Reading Topics</title>
+  <meta name="description" content="100-topic reading comprehension app for Ryan."/>
+  <style>
+    :root {
+      --bg:#f7f8ff; --card:#fff; --ink:#172033; --muted:#61708a;
+      --brand:#5b5ce2; --brand2:#0aa39f; --good:#119b5b; --bad:#d13d3d;
+      --soft:#ececff; --sun:#ffb703; --shadow:0 18px 50px rgba(28,35,80,.14);
+      --radius:28px; --touch:70px; --fontScale:1;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; color:var(--ink);
+      font-family:ui-rounded, "SF Pro Rounded", "Segoe UI", Arial, sans-serif;
+      font-size:calc(18px * var(--fontScale));
+      background:
+        radial-gradient(circle at 10% 10%, rgba(91,92,226,.20), transparent 36%),
+        radial-gradient(circle at 90% 4%, rgba(10,163,159,.18), transparent 30%),
+        linear-gradient(180deg,#fbfcff 0%,var(--bg) 100%);
+    }
+    button, input, select { font:inherit; }
+    .app { max-width:1180px; margin:0 auto; padding:22px; padding-bottom:44px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:18px; }
+    .brand { display:flex; align-items:center; gap:14px; }
+    .logo { width:62px; height:62px; display:grid; place-items:center; border-radius:22px; color:white; font-size:34px; background:linear-gradient(135deg,var(--brand),#8d72ff); box-shadow:var(--shadow); }
+    h1 { font-size:clamp(30px,5vw,58px); margin:0; line-height:1.02; }
+    h2 { font-size:clamp(28px,4vw,48px); margin:0 0 12px; line-height:1.05; }
+    h3 { margin:0 0 8px; }
+    .subtitle,.muted { color:var(--muted); }
+    .subtitle { margin:6px 0 0; font-weight:750; }
+    .controls { display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+    .btn { min-height:var(--touch); border:0; border-radius:22px; padding:15px 22px; background:var(--card); color:var(--ink); font-weight:900; box-shadow:0 10px 24px rgba(28,35,80,.10); cursor:pointer; transition:.12s transform; }
+    .btn:active { transform:scale(.98); }
+    .btn.primary { background:linear-gradient(135deg,var(--brand),#7c5cff); color:white; }
+    .btn.teal { background:linear-gradient(135deg,var(--brand2),#4bc6a6); color:white; }
+    .btn.sun { background:linear-gradient(135deg,var(--sun),#ff8d3d); color:#2a1b00; }
+    .btn.small { min-height:52px; padding:10px 14px; border-radius:17px; font-size:.92rem; }
+    .card { background:rgba(255,255,255,.9); border:1px solid rgba(255,255,255,.95); border-radius:var(--radius); box-shadow:var(--shadow); padding:22px; backdrop-filter:blur(10px); }
+    .grid { display:grid; gap:18px; }
+    .homeGrid { grid-template-columns:1.1fr .9fr; }
+    .hero { display:grid; grid-template-columns:1fr auto; gap:20px; align-items:center; }
+    .mascot { font-size:118px; line-height:1; filter:drop-shadow(0 16px 14px rgba(28,35,80,.16)); }
+    .pill { display:inline-flex; align-items:center; gap:7px; padding:9px 13px; border-radius:999px; background:var(--soft); color:#3b3da8; font-weight:900; margin:3px 6px 3px 0; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:16px; }
+    .stat { background:#fff; border-radius:20px; padding:16px; }
+    .stat strong { display:block; font-size:2rem; }
+    .progressWrap { height:16px; background:#e7eaf6; border-radius:999px; overflow:hidden; margin:12px 0; }
+    .bar { height:100%; width:0%; background:linear-gradient(90deg,var(--brand2),var(--brand)); border-radius:999px; transition:.3s; }
+    .filters { display:grid; grid-template-columns:1fr 170px 190px; gap:10px; margin:14px 0; }
+    .input,.select { min-height:58px; padding:12px 16px; border:2px solid #e4e6fb; border-radius:18px; background:#fff; outline:none; }
+    .topicGrid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; max-height:630px; overflow:auto; padding:4px; }
+    .topicCard { text-align:left; border:2px solid transparent; background:#fff; border-radius:22px; padding:14px; min-height:166px; cursor:pointer; box-shadow:0 8px 18px rgba(28,35,80,.08); }
+    .topicCard:hover { border-color:#dadbff; }
+    .topicEmoji { font-size:42px; }
+    .topicCard b { display:block; margin:8px 0 4px; font-size:1.05rem; }
+    .readingGrid { display:grid; grid-template-columns:.72fr 1.28fr; gap:20px; align-items:stretch; }
+    .bigPic { min-height:400px; border-radius:34px; display:grid; place-items:center; font-size:184px; background:linear-gradient(135deg,#fff,#eff1ff); box-shadow:inset 0 0 0 2px rgba(91,92,226,.08); }
+    .passage { font-size:clamp(25px,3.05vw,42px); line-height:1.32; font-weight:820; }
+    .sentence { display:block; margin:0 0 14px; padding:9px 12px; border-radius:17px; }
+    .sentence.highlight { background:#fff4c2; }
+    .tapWord { display:inline-block; padding:0 4px; border-radius:8px; cursor:pointer; }
+    .tapWord:hover { background:#e6fbf8; }
+    .vocabGrid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; }
+    .vocab { background:#f5f6ff; border-radius:18px; padding:12px 13px; font-weight:750; cursor:pointer; }
+    .qPrompt { font-size:clamp(29px,4.2vw,54px); line-height:1.12; font-weight:950; margin:8px 0 16px; }
+    .choices { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+    .choice { min-height:110px; border:3px solid transparent; border-radius:26px; background:#fff; padding:18px; text-align:left; font-weight:900; font-size:clamp(23px,2.8vw,36px); box-shadow:0 12px 24px rgba(28,35,80,.09); cursor:pointer; }
+    .choice.correct { border-color:var(--good); background:#eaffef; }
+    .choice.wrong { border-color:var(--bad); background:#ffecec; }
+    .feedback { min-height:82px; padding:18px; border-radius:24px; background:#f4f5ff; font-size:1.22rem; font-weight:850; margin-top:16px; }
+    .feedback.good { background:#e8fff1; color:#075b35; }
+    .feedback.bad { background:#fff0f0; color:#842121; }
+    .stars { font-size:48px; letter-spacing:4px; }
+    .modal { position:fixed; inset:0; display:none; place-items:center; background:rgba(12,18,32,.55); padding:18px; z-index:20; }
+    .modal.show { display:grid; }
+    .modalPanel { max-width:980px; width:100%; max-height:88vh; overflow:auto; background:#fff; border-radius:30px; padding:24px; box-shadow:var(--shadow); }
+    table { width:100%; border-collapse:collapse; font-size:.92rem; }
+    th,td { padding:10px; border-bottom:1px solid #e7eaf6; text-align:left; vertical-align:top; }
+    .footerNote { color:var(--muted); text-align:center; margin-top:22px; font-weight:700; }
+    @media (max-width:900px) {
+      .app { padding:14px; }
+      .topbar,.hero { align-items:flex-start; }
+      .homeGrid,.readingGrid,.hero { grid-template-columns:1fr; }
+      .topicGrid { grid-template-columns:repeat(2,1fr); max-height:none; }
+      .filters,.choices,.vocabGrid,.stats { grid-template-columns:1fr; }
+      .bigPic { min-height:220px; font-size:120px; }
+      .mascot { font-size:80px; }
+      .controls { justify-content:flex-start; }
+      .btn { width:100%; }
+      .btn.small { width:auto; }
+    }
+    @media (max-width:520px) { .topicGrid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="topbar">
+      <div class="brand">
+        <div class="logo">💯</div>
+        <div>
+          <h1>Ryan 100 Reading Topics</h1>
+          <p class="subtitle">Read • Understand • Answer • Speak</p>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn small" id="fontBtn">A+</button>
+        <button class="btn small" id="fullBtn">Full Screen</button>
+        <button class="btn small" id="parentBtn">Parent</button>
+      </div>
+    </section>
+    <div id="screen"></div>
+    <p class="footerNote">Made as one standalone HTML file. Works offline after opening. Progress is saved on this device.</p>
+  </main>
+
+  <div class="modal" id="parentModal">
+    <div class="modalPanel">
+      <div class="topbar">
+        <div>
+          <h2>Parent Progress</h2>
+          <p class="muted" style="margin:0">Saved locally in this browser. Export CSV anytime.</p>
+        </div>
+        <button class="btn small" id="closeParent">Close</button>
+      </div>
+      <div id="parentContent"></div>
+    </div>
+  </div>
+
+<script id="appData" type="application/json">{
+  "version": "Ryan 100 Reading Topics v1.0",
+  "created": "2026-06-07",
+  "topics": [
+    {
+      "id": "001-water-please",
+      "num": 1,
+      "level": 1,
+      "category": "Daily Life",
+      "emoji": "🧃",
+      "title": "Water Please",
+      "setting": "in the kitchen",
+      "problem": "His cup is empty",
+      "action": "asks for water politely",
+      "result": "Mummy gives him a cup of water",
+      "lesson": "use polite words",
+      "vocab": [
+        {
+          "word": "empty",
+          "meaning": "nothing inside"
+        },
+        {
+          "word": "politely",
+          "meaning": "in a kind way"
+        },
+        {
+          "word": "water",
+          "meaning": "a drink"
+        }
+      ]
+    },
+    {
+      "id": "002-my-shoes",
+      "num": 2,
+      "level": 1,
+      "category": "Daily Life",
+      "emoji": "👟",
+      "title": "My Shoes",
+      "setting": "near the door",
+      "problem": "One shoe is missing",
+      "action": "looks under the chair",
+      "result": "He finds the shoe",
+      "lesson": "look carefully",
+      "vocab": [
+        {
+          "word": "missing",
+          "meaning": "not found"
+        },
+        {
+          "word": "under",
+          "meaning": "below"
+        },
+        {
+          "word": "shoe",
+          "meaning": "footwear"
+        }
+      ]
+    },
+    {
+      "id": "003-teddy-bear",
+      "num": 3,
+      "level": 1,
+      "category": "Daily Life",
+      "emoji": "🧸",
+      "title": "Teddy Bear",
+      "setting": "in his bedroom",
+      "problem": "Teddy is on the floor",
+      "action": "puts Teddy on the bed",
+      "result": "The room looks neat",
+      "lesson": "keep things tidy",
+      "vocab": [
+        {
+          "word": "bedroom",
+          "meaning": "sleeping room"
+        },
+        {
+          "word": "floor",
+          "meaning": "bottom surface"
+        },
+        {
+          "word": "neat",
+          "meaning": "tidy"
+        }
+      ]
+    },
+    {
+      "id": "004-brush-teeth",
+      "num": 4,
+      "level": 1,
+      "category": "Daily Life",
+      "emoji": "🪥",
+      "title": "Brush Teeth",
+      "setting": "in the bathroom",
+      "problem": "His toothbrush is wet",
+      "action": "brushes his teeth slowly",
+      "result": "His mouth feels clean",
+      "lesson": "take care of teeth",
+      "vocab": [
+        {
+          "word": "toothbrush",
+          "meaning": "brush for teeth"
+        },
+        {
+          "word": "slowly",
+          "meaning": "not fast"
+        },
+        {
+          "word": "clean",
+          "meaning": "not dirty"
+        }
+      ]
+    },
+    {
+      "id": "005-yellow-banana",
+      "num": 5,
+      "level": 1,
+      "category": "Daily Life",
+      "emoji": "🍌",
+      "title": "Yellow Banana",
+      "setting": "at the table",
+      "problem": "A banana is on the plate",
+      "action": "peels the banana",
+      "result": "He eats a healthy snack",
+      "lesson": "eat healthy food",
+      "vocab": [
+        {
+          "word": "banana",
+          "meaning": "yellow fruit"
+        },
+        {
+          "word": "plate",
+          "meaning": "flat dish"
+        },
+        {
+          "word": "peels",
+          "meaning": "removes skin"
+        }
+      ]
+    },
+    {
+      "id": "006-baby-sister",
+      "num": 6,
+      "level": 1,
+      "category": "Family",
+      "emoji": "👶",
+      "title": "Baby Sister",
+      "setting": "in the living room",
+      "problem": "Baby Maple is crying",
+      "action": "gives her a soft toy",
+      "result": "Maple smiles",
+      "lesson": "be gentle",
+      "vocab": [
+        {
+          "word": "crying",
+          "meaning": "making sad sounds"
+        },
+        {
+          "word": "soft",
+          "meaning": "not hard"
+        },
+        {
+          "word": "gentle",
+          "meaning": "careful and kind"
+        }
+      ]
+    },
+    {
+      "id": "007-daddy-comes-home",
+      "num": 7,
+      "level": 1,
+      "category": "Family",
+      "emoji": "👨‍👦",
+      "title": "Daddy Comes Home",
+      "setting": "at home",
+      "problem": "Daddy opens the door",
+      "action": "runs to say hello",
+      "result": "Daddy smiles at Ryan",
+      "lesson": "greet people nicely",
+      "vocab": [
+        {
+          "word": "opens",
+          "meaning": "makes not closed"
+        },
+        {
+          "word": "hello",
+          "meaning": "a greeting"
+        },
+        {
+          "word": "smiles",
+          "meaning": "happy face"
+        }
+      ]
+    },
+    {
+      "id": "008-laundry-basket",
+      "num": 8,
+      "level": 1,
+      "category": "Family",
+      "emoji": "🧺",
+      "title": "Laundry Basket",
+      "setting": "beside the sofa",
+      "problem": "Socks are on the floor",
+      "action": "puts the socks in the basket",
+      "result": "Mummy says thank you",
+      "lesson": "help at home",
+      "vocab": [
+        {
+          "word": "socks",
+          "meaning": "clothes for feet"
+        },
+        {
+          "word": "basket",
+          "meaning": "container"
+        },
+        {
+          "word": "thank you",
+          "meaning": "polite words"
+        }
+      ]
+    },
+    {
+      "id": "009-school-bag",
+      "num": 9,
+      "level": 1,
+      "category": "School",
+      "emoji": "🎒",
+      "title": "School Bag",
+      "setting": "in his bedroom",
+      "problem": "His book is on the table",
+      "action": "puts the book in his bag",
+      "result": "He is ready for school",
+      "lesson": "prepare early",
+      "vocab": [
+        {
+          "word": "book",
+          "meaning": "thing to read"
+        },
+        {
+          "word": "bag",
+          "meaning": "thing to carry items"
+        },
+        {
+          "word": "ready",
+          "meaning": "prepared"
+        }
+      ]
+    },
+    {
+      "id": "010-sharp-pencil",
+      "num": 10,
+      "level": 1,
+      "category": "School",
+      "emoji": "✏️",
+      "title": "Sharp Pencil",
+      "setting": "at his desk",
+      "problem": "His pencil is blunt",
+      "action": "uses a sharpener",
+      "result": "The pencil can write well",
+      "lesson": "use tools safely",
+      "vocab": [
+        {
+          "word": "blunt",
+          "meaning": "not sharp"
+        },
+        {
+          "word": "sharpener",
+          "meaning": "tool for pencils"
+        },
+        {
+          "word": "write",
+          "meaning": "make words"
+        }
+      ]
+    },
+    {
+      "id": "011-the-bus-stop",
+      "num": 11,
+      "level": 1,
+      "category": "School",
+      "emoji": "🚌",
+      "title": "The Bus Stop",
+      "setting": "at the bus stop",
+      "problem": "The bus is coming",
+      "action": "holds Daddy's hand",
+      "result": "Ryan gets on safely",
+      "lesson": "stay close to adults",
+      "vocab": [
+        {
+          "word": "bus stop",
+          "meaning": "place to wait"
+        },
+        {
+          "word": "coming",
+          "meaning": "moving nearer"
+        },
+        {
+          "word": "safely",
+          "meaning": "without danger"
+        }
+      ]
+    },
+    {
+      "id": "012-red-apple",
+      "num": 12,
+      "level": 1,
+      "category": "Food",
+      "emoji": "🍎",
+      "title": "Red Apple",
+      "setting": "at snack time",
+      "problem": "The apple is dirty",
+      "action": "washes the apple",
+      "result": "The apple is clean",
+      "lesson": "wash food before eating",
+      "vocab": [
+        {
+          "word": "dirty",
+          "meaning": "not clean"
+        },
+        {
+          "word": "washes",
+          "meaning": "cleans with water"
+        },
+        {
+          "word": "apple",
+          "meaning": "a fruit"
+        }
+      ]
+    },
+    {
+      "id": "013-warm-soup",
+      "num": 13,
+      "level": 1,
+      "category": "Food",
+      "emoji": "🥣",
+      "title": "Warm Soup",
+      "setting": "at dinner",
+      "problem": "The soup is hot",
+      "action": "blows on the spoon",
+      "result": "He eats without burning his mouth",
+      "lesson": "be careful with hot food",
+      "vocab": [
+        {
+          "word": "soup",
+          "meaning": "liquid food"
+        },
+        {
+          "word": "hot",
+          "meaning": "very warm"
+        },
+        {
+          "word": "burning",
+          "meaning": "hurt by heat"
+        }
+      ]
+    },
+    {
+      "id": "014-little-bird",
+      "num": 14,
+      "level": 1,
+      "category": "Nature",
+      "emoji": "🐦",
+      "title": "Little Bird",
+      "setting": "near the window",
+      "problem": "A bird is singing",
+      "action": "listens quietly",
+      "result": "The bird keeps singing",
+      "lesson": "listen quietly",
+      "vocab": [
+        {
+          "word": "bird",
+          "meaning": "animal with wings"
+        },
+        {
+          "word": "singing",
+          "meaning": "making musical sounds"
+        },
+        {
+          "word": "quietly",
+          "meaning": "not loudly"
+        }
+      ]
+    },
+    {
+      "id": "015-rainy-window",
+      "num": 15,
+      "level": 1,
+      "category": "Nature",
+      "emoji": "🌧️",
+      "title": "Rainy Window",
+      "setting": "by the window",
+      "problem": "Rain falls outside",
+      "action": "watches the raindrops",
+      "result": "He stays dry inside",
+      "lesson": "stay indoors during rain",
+      "vocab": [
+        {
+          "word": "rain",
+          "meaning": "water from clouds"
+        },
+        {
+          "word": "raindrops",
+          "meaning": "drops of rain"
+        },
+        {
+          "word": "dry",
+          "meaning": "not wet"
+        }
+      ]
+    },
+    {
+      "id": "016-small-plant",
+      "num": 16,
+      "level": 1,
+      "category": "Nature",
+      "emoji": "🌱",
+      "title": "Small Plant",
+      "setting": "on the balcony",
+      "problem": "The soil is dry",
+      "action": "gives the plant water",
+      "result": "The plant looks fresh",
+      "lesson": "plants need water",
+      "vocab": [
+        {
+          "word": "soil",
+          "meaning": "earth for plants"
+        },
+        {
+          "word": "dry",
+          "meaning": "not wet"
+        },
+        {
+          "word": "fresh",
+          "meaning": "healthy looking"
+        }
+      ]
+    },
+    {
+      "id": "017-happy-face",
+      "num": 17,
+      "level": 1,
+      "category": "Feelings",
+      "emoji": "😊",
+      "title": "Happy Face",
+      "setting": "in the mirror",
+      "problem": "Ryan sees his face",
+      "action": "smiles at himself",
+      "result": "He feels happy",
+      "lesson": "notice feelings",
+      "vocab": [
+        {
+          "word": "mirror",
+          "meaning": "shows your face"
+        },
+        {
+          "word": "smiles",
+          "meaning": "happy face"
+        },
+        {
+          "word": "happy",
+          "meaning": "feeling good"
+        }
+      ]
+    },
+    {
+      "id": "018-sleepy-time",
+      "num": 18,
+      "level": 1,
+      "category": "Feelings",
+      "emoji": "😴",
+      "title": "Sleepy Time",
+      "setting": "on the sofa",
+      "problem": "Ryan feels sleepy",
+      "action": "puts his head on a pillow",
+      "result": "He rests quietly",
+      "lesson": "rest when tired",
+      "vocab": [
+        {
+          "word": "sleepy",
+          "meaning": "wanting sleep"
+        },
+        {
+          "word": "pillow",
+          "meaning": "soft thing for head"
+        },
+        {
+          "word": "rests",
+          "meaning": "relaxes"
+        }
+      ]
+    },
+    {
+      "id": "019-red-light",
+      "num": 19,
+      "level": 1,
+      "category": "Safety",
+      "emoji": "🚦",
+      "title": "Red Light",
+      "setting": "at the crossing",
+      "problem": "The traffic light is red",
+      "action": "waits with Daddy",
+      "result": "They cross when it turns green",
+      "lesson": "wait before crossing",
+      "vocab": [
+        {
+          "word": "crossing",
+          "meaning": "place to cross road"
+        },
+        {
+          "word": "traffic light",
+          "meaning": "road signal"
+        },
+        {
+          "word": "green",
+          "meaning": "colour for go"
+        }
+      ]
+    },
+    {
+      "id": "020-my-turn",
+      "num": 20,
+      "level": 1,
+      "category": "Social",
+      "emoji": "🤝",
+      "title": "My Turn",
+      "setting": "with his blocks",
+      "problem": "Ben wants a block",
+      "action": "shares one block",
+      "result": "They build together",
+      "lesson": "share with friends",
+      "vocab": [
+        {
+          "word": "block",
+          "meaning": "toy cube"
+        },
+        {
+          "word": "shares",
+          "meaning": "lets others use"
+        },
+        {
+          "word": "together",
+          "meaning": "with someone"
+        }
+      ]
+    },
+    {
+      "id": "021-soap-bubbles",
+      "num": 21,
+      "level": 2,
+      "category": "Daily Life",
+      "emoji": "🧼",
+      "title": "Soap Bubbles",
+      "setting": "in the bathroom",
+      "problem": "His hands are sticky after eating mango",
+      "action": "washes with soap and water",
+      "result": "The sticky feeling goes away",
+      "lesson": "clean hands before touching toys",
+      "vocab": [
+        {
+          "word": "sticky",
+          "meaning": "glue-like feeling"
+        },
+        {
+          "word": "soap",
+          "meaning": "used for washing"
+        },
+        {
+          "word": "mango",
+          "meaning": "sweet fruit"
+        }
+      ]
+    },
+    {
+      "id": "022-the-blue-cap",
+      "num": 22,
+      "level": 2,
+      "category": "Daily Life",
+      "emoji": "🧢",
+      "title": "The Blue Cap",
+      "setting": "near the shoe rack",
+      "problem": "The sun is bright outside",
+      "action": "wears his blue cap",
+      "result": "His eyes feel more comfortable",
+      "lesson": "protect yourself from strong sunlight",
+      "vocab": [
+        {
+          "word": "bright",
+          "meaning": "full of light"
+        },
+        {
+          "word": "cap",
+          "meaning": "hat"
+        },
+        {
+          "word": "comfortable",
+          "meaning": "feeling okay"
+        }
+      ]
+    },
+    {
+      "id": "023-cold-ice",
+      "num": 23,
+      "level": 2,
+      "category": "Daily Life",
+      "emoji": "🧊",
+      "title": "Cold Ice",
+      "setting": "in the kitchen",
+      "problem": "An ice cube falls on the table",
+      "action": "picks it up with a spoon",
+      "result": "The table does not get too wet",
+      "lesson": "clean small messes quickly",
+      "vocab": [
+        {
+          "word": "ice cube",
+          "meaning": "frozen water"
+        },
+        {
+          "word": "falls",
+          "meaning": "drops down"
+        },
+        {
+          "word": "spoon",
+          "meaning": "tool for eating"
+        }
+      ]
+    },
+    {
+      "id": "024-phone-call",
+      "num": 24,
+      "level": 2,
+      "category": "Family",
+      "emoji": "📞",
+      "title": "Phone Call",
+      "setting": "in the living room",
+      "problem": "Grandma calls on the phone",
+      "action": "says hello and listens",
+      "result": "Grandma is happy to hear him",
+      "lesson": "speak clearly on calls",
+      "vocab": [
+        {
+          "word": "phone",
+          "meaning": "used to talk far away"
+        },
+        {
+          "word": "listens",
+          "meaning": "hears carefully"
+        },
+        {
+          "word": "clearly",
+          "meaning": "easy to understand"
+        }
+      ]
+    },
+    {
+      "id": "025-milk-for-ryan",
+      "num": 25,
+      "level": 2,
+      "category": "Family",
+      "emoji": "🥛",
+      "title": "Milk for Ryan",
+      "setting": "at breakfast",
+      "problem": "The milk bottle is heavy",
+      "action": "asks Mummy for help",
+      "result": "Mummy pours milk into his cup",
+      "lesson": "ask for help when needed",
+      "vocab": [
+        {
+          "word": "breakfast",
+          "meaning": "morning meal"
+        },
+        {
+          "word": "heavy",
+          "meaning": "hard to lift"
+        },
+        {
+          "word": "pours",
+          "meaning": "moves liquid into a cup"
+        }
+      ]
+    },
+    {
+      "id": "026-clean-floor",
+      "num": 26,
+      "level": 2,
+      "category": "Family",
+      "emoji": "🧹",
+      "title": "Clean Floor",
+      "setting": "in the hall",
+      "problem": "Crumbs are on the floor",
+      "action": "uses a small broom",
+      "result": "The floor becomes clean",
+      "lesson": "help keep home clean",
+      "vocab": [
+        {
+          "word": "crumbs",
+          "meaning": "small food pieces"
+        },
+        {
+          "word": "broom",
+          "meaning": "tool for sweeping"
+        },
+        {
+          "word": "hall",
+          "meaning": "open space inside home"
+        }
+      ]
+    },
+    {
+      "id": "027-story-book",
+      "num": 27,
+      "level": 2,
+      "category": "School",
+      "emoji": "📘",
+      "title": "Story Book",
+      "setting": "in the classroom",
+      "problem": "The teacher gives Ryan a story book",
+      "action": "reads the first page",
+      "result": "He learns about a brave rabbit",
+      "lesson": "books can teach new ideas",
+      "vocab": [
+        {
+          "word": "classroom",
+          "meaning": "room for learning"
+        },
+        {
+          "word": "page",
+          "meaning": "one side of paper"
+        },
+        {
+          "word": "brave",
+          "meaning": "not afraid to try"
+        }
+      ]
+    },
+    {
+      "id": "028-colouring-time",
+      "num": 28,
+      "level": 2,
+      "category": "School",
+      "emoji": "🖍️",
+      "title": "Colouring Time",
+      "setting": "at his school table",
+      "problem": "His picture has no colour",
+      "action": "chooses red and yellow crayons",
+      "result": "The picture looks bright",
+      "lesson": "finish work carefully",
+      "vocab": [
+        {
+          "word": "picture",
+          "meaning": "drawing"
+        },
+        {
+          "word": "crayon",
+          "meaning": "colouring tool"
+        },
+        {
+          "word": "chooses",
+          "meaning": "picks"
+        }
+      ]
+    },
+    {
+      "id": "029-bell-rings",
+      "num": 29,
+      "level": 2,
+      "category": "School",
+      "emoji": "🔔",
+      "title": "Bell Rings",
+      "setting": "in school",
+      "problem": "The bell rings loudly",
+      "action": "lines up with his class",
+      "result": "The class walks to the hall",
+      "lesson": "follow school routines",
+      "vocab": [
+        {
+          "word": "bell",
+          "meaning": "sound signal"
+        },
+        {
+          "word": "lines up",
+          "meaning": "stands in a row"
+        },
+        {
+          "word": "routine",
+          "meaning": "usual steps"
+        }
+      ]
+    },
+    {
+      "id": "030-toast-breakfast",
+      "num": 30,
+      "level": 2,
+      "category": "Food",
+      "emoji": "🍞",
+      "title": "Toast Breakfast",
+      "setting": "in the kitchen",
+      "problem": "The toast pops up from the toaster",
+      "action": "waits before touching it",
+      "result": "The toast becomes safe to hold",
+      "lesson": "hot things need time to cool",
+      "vocab": [
+        {
+          "word": "toast",
+          "meaning": "heated bread"
+        },
+        {
+          "word": "toaster",
+          "meaning": "machine for bread"
+        },
+        {
+          "word": "cool",
+          "meaning": "not hot"
+        }
+      ]
+    },
+    {
+      "id": "031-strawberry-bowl",
+      "num": 31,
+      "level": 2,
+      "category": "Food",
+      "emoji": "🍓",
+      "title": "Strawberry Bowl",
+      "setting": "at snack time",
+      "problem": "Ryan sees five strawberries",
+      "action": "counts them before eating",
+      "result": "He knows how many are left",
+      "lesson": "count carefully",
+      "vocab": [
+        {
+          "word": "strawberry",
+          "meaning": "red fruit"
+        },
+        {
+          "word": "counts",
+          "meaning": "says numbers"
+        },
+        {
+          "word": "left",
+          "meaning": "remaining"
+        }
+      ]
+    },
+    {
+      "id": "032-butterfly-garden",
+      "num": 32,
+      "level": 2,
+      "category": "Nature",
+      "emoji": "🦋",
+      "title": "Butterfly Garden",
+      "setting": "in the garden",
+      "problem": "A butterfly lands on a flower",
+      "action": "watches without touching it",
+      "result": "The butterfly flies away safely",
+      "lesson": "observe animals gently",
+      "vocab": [
+        {
+          "word": "butterfly",
+          "meaning": "insect with wings"
+        },
+        {
+          "word": "lands",
+          "meaning": "comes down"
+        },
+        {
+          "word": "observe",
+          "meaning": "watch carefully"
+        }
+      ]
+    },
+    {
+      "id": "033-ant-trail",
+      "num": 33,
+      "level": 2,
+      "category": "Nature",
+      "emoji": "🐜",
+      "title": "Ant Trail",
+      "setting": "near the wall",
+      "problem": "Many ants walk in a line",
+      "action": "steps around the ants",
+      "result": "The ants keep carrying food",
+      "lesson": "do not disturb small animals",
+      "vocab": [
+        {
+          "word": "ants",
+          "meaning": "small insects"
+        },
+        {
+          "word": "line",
+          "meaning": "row"
+        },
+        {
+          "word": "disturb",
+          "meaning": "bother"
+        }
+      ]
+    },
+    {
+      "id": "034-windy-day",
+      "num": 34,
+      "level": 2,
+      "category": "Nature",
+      "emoji": "🌬️",
+      "title": "Windy Day",
+      "setting": "at the playground",
+      "problem": "The wind blows Ryan's paper away",
+      "action": "runs after it carefully",
+      "result": "He catches the paper near the bench",
+      "lesson": "hold things tightly in wind",
+      "vocab": [
+        {
+          "word": "wind",
+          "meaning": "moving air"
+        },
+        {
+          "word": "bench",
+          "meaning": "long seat"
+        },
+        {
+          "word": "tightly",
+          "meaning": "firmly"
+        }
+      ]
+    },
+    {
+      "id": "035-a-loud-sound",
+      "num": 35,
+      "level": 2,
+      "category": "Feelings",
+      "emoji": "😟",
+      "title": "A Loud Sound",
+      "setting": "in the mall",
+      "problem": "A loud sound makes Ryan worried",
+      "action": "covers his ears and stands near Daddy",
+      "result": "He feels calm again",
+      "lesson": "use calming actions",
+      "vocab": [
+        {
+          "word": "loud",
+          "meaning": "big sound"
+        },
+        {
+          "word": "worried",
+          "meaning": "not calm"
+        },
+        {
+          "word": "calm",
+          "meaning": "peaceful"
+        }
+      ]
+    },
+    {
+      "id": "036-funny-joke",
+      "num": 36,
+      "level": 2,
+      "category": "Feelings",
+      "emoji": "😄",
+      "title": "Funny Joke",
+      "setting": "at home",
+      "problem": "Daddy makes a silly face",
+      "action": "laughs and claps",
+      "result": "Everyone laughs together",
+      "lesson": "enjoy happy family moments",
+      "vocab": [
+        {
+          "word": "silly",
+          "meaning": "funny"
+        },
+        {
+          "word": "claps",
+          "meaning": "hits hands together"
+        },
+        {
+          "word": "laughs",
+          "meaning": "happy sound"
+        }
+      ]
+    },
+    {
+      "id": "037-lift-door",
+      "num": 37,
+      "level": 2,
+      "category": "Safety",
+      "emoji": "🛗",
+      "title": "Lift Door",
+      "setting": "at the lift lobby",
+      "problem": "The lift door opens",
+      "action": "waits for people to come out first",
+      "result": "Then he goes in with Mummy",
+      "lesson": "wait your turn",
+      "vocab": [
+        {
+          "word": "lift",
+          "meaning": "elevator"
+        },
+        {
+          "word": "lobby",
+          "meaning": "waiting area"
+        },
+        {
+          "word": "turn",
+          "meaning": "chance"
+        }
+      ]
+    },
+    {
+      "id": "038-power-socket",
+      "num": 38,
+      "level": 2,
+      "category": "Safety",
+      "emoji": "🔌",
+      "title": "Power Socket",
+      "setting": "near the wall",
+      "problem": "Ryan sees a power socket",
+      "action": "keeps his fingers away",
+      "result": "Daddy says that is safe",
+      "lesson": "do not touch sockets",
+      "vocab": [
+        {
+          "word": "socket",
+          "meaning": "place for plug"
+        },
+        {
+          "word": "fingers",
+          "meaning": "parts of hand"
+        },
+        {
+          "word": "safe",
+          "meaning": "not dangerous"
+        }
+      ]
+    },
+    {
+      "id": "039-sorry-ben",
+      "num": 39,
+      "level": 2,
+      "category": "Social",
+      "emoji": "🙏",
+      "title": "Sorry Ben",
+      "setting": "with his friend Ben",
+      "problem": "Ryan bumps Ben by accident",
+      "action": "says sorry to Ben",
+      "result": "Ben feels better",
+      "lesson": "say sorry when you hurt someone",
+      "vocab": [
+        {
+          "word": "bumps",
+          "meaning": "hits lightly"
+        },
+        {
+          "word": "accident",
+          "meaning": "not on purpose"
+        },
+        {
+          "word": "sorry",
+          "meaning": "polite apology"
+        }
+      ]
+    },
+    {
+      "id": "040-good-job",
+      "num": 40,
+      "level": 2,
+      "category": "Social",
+      "emoji": "👏",
+      "title": "Good Job",
+      "setting": "after a game",
+      "problem": "Ryan's friend wins the game",
+      "action": "claps and says good job",
+      "result": "His friend smiles",
+      "lesson": "celebrate others",
+      "vocab": [
+        {
+          "word": "wins",
+          "meaning": "comes first"
+        },
+        {
+          "word": "game",
+          "meaning": "play activity"
+        },
+        {
+          "word": "celebrate",
+          "meaning": "show happiness"
+        }
+      ]
+    },
+    {
+      "id": "041-puzzle-pieces",
+      "num": 41,
+      "level": 3,
+      "category": "Daily Life",
+      "emoji": "🧩",
+      "title": "Puzzle Pieces",
+      "setting": "at the play table",
+      "problem": "One puzzle piece does not fit",
+      "action": "turns the piece around and tries again",
+      "result": "The piece fits into the picture",
+      "lesson": "try another way when stuck",
+      "vocab": [
+        {
+          "word": "puzzle",
+          "meaning": "picture pieces"
+        },
+        {
+          "word": "fit",
+          "meaning": "goes in correctly"
+        },
+        {
+          "word": "stuck",
+          "meaning": "not able to continue"
+        }
+      ]
+    },
+    {
+      "id": "042-morning-clock",
+      "num": 42,
+      "level": 3,
+      "category": "Daily Life",
+      "emoji": "🕘",
+      "title": "Morning Clock",
+      "setting": "in his bedroom",
+      "problem": "The clock shows that school time is near",
+      "action": "packs his water bottle and book",
+      "result": "Ryan leaves home on time",
+      "lesson": "use time to get ready",
+      "vocab": [
+        {
+          "word": "clock",
+          "meaning": "shows time"
+        },
+        {
+          "word": "near",
+          "meaning": "close"
+        },
+        {
+          "word": "on time",
+          "meaning": "not late"
+        }
+      ]
+    },
+    {
+      "id": "043-two-socks",
+      "num": 43,
+      "level": 3,
+      "category": "Daily Life",
+      "emoji": "🧦",
+      "title": "Two Socks",
+      "setting": "beside the bed",
+      "problem": "Ryan has one blue sock and one black sock",
+      "action": "looks in the drawer for the matching sock",
+      "result": "He finds another blue sock",
+      "lesson": "match things before wearing",
+      "vocab": [
+        {
+          "word": "matching",
+          "meaning": "same or goes together"
+        },
+        {
+          "word": "drawer",
+          "meaning": "pull-out storage"
+        },
+        {
+          "word": "wearing",
+          "meaning": "putting on clothes"
+        }
+      ]
+    },
+    {
+      "id": "044-dinner-helper",
+      "num": 44,
+      "level": 3,
+      "category": "Family",
+      "emoji": "🍲",
+      "title": "Dinner Helper",
+      "setting": "in the kitchen",
+      "problem": "Mummy is carrying bowls to the table",
+      "action": "carries the spoons carefully",
+      "result": "Dinner is ready faster",
+      "lesson": "small help is still helpful",
+      "vocab": [
+        {
+          "word": "bowls",
+          "meaning": "round dishes"
+        },
+        {
+          "word": "spoons",
+          "meaning": "eating tools"
+        },
+        {
+          "word": "helpful",
+          "meaning": "useful to others"
+        }
+      ]
+    },
+    {
+      "id": "045-family-photo",
+      "num": 45,
+      "level": 3,
+      "category": "Family",
+      "emoji": "📷",
+      "title": "Family Photo",
+      "setting": "at the park",
+      "problem": "Everyone wants to take a family photo",
+      "action": "stands still and smiles",
+      "result": "The photo looks clear",
+      "lesson": "stay still for a good photo",
+      "vocab": [
+        {
+          "word": "photo",
+          "meaning": "picture from camera"
+        },
+        {
+          "word": "still",
+          "meaning": "not moving"
+        },
+        {
+          "word": "clear",
+          "meaning": "easy to see"
+        }
+      ]
+    },
+    {
+      "id": "046-birthday-card",
+      "num": 46,
+      "level": 3,
+      "category": "Family",
+      "emoji": "🎁",
+      "title": "Birthday Card",
+      "setting": "at the table",
+      "problem": "Ryan wants to make a card for Bryan",
+      "action": "draws a cake and writes his name",
+      "result": "Bryan feels loved",
+      "lesson": "kind actions make people happy",
+      "vocab": [
+        {
+          "word": "card",
+          "meaning": "paper greeting"
+        },
+        {
+          "word": "writes",
+          "meaning": "forms words"
+        },
+        {
+          "word": "loved",
+          "meaning": "cared for"
+        }
+      ]
+    },
+    {
+      "id": "047-library-rules",
+      "num": 47,
+      "level": 3,
+      "category": "School",
+      "emoji": "📚",
+      "title": "Library Rules",
+      "setting": "in the school library",
+      "problem": "Some children are reading quietly",
+      "action": "uses a soft voice",
+      "result": "Everyone can enjoy the books",
+      "lesson": "speak softly in quiet places",
+      "vocab": [
+        {
+          "word": "library",
+          "meaning": "place with books"
+        },
+        {
+          "word": "soft voice",
+          "meaning": "quiet voice"
+        },
+        {
+          "word": "enjoy",
+          "meaning": "like doing something"
+        }
+      ]
+    },
+    {
+      "id": "048-science-table",
+      "num": 48,
+      "level": 3,
+      "category": "School",
+      "emoji": "🧪",
+      "title": "Science Table",
+      "setting": "in the classroom",
+      "problem": "The teacher shows a cup of water and a stone",
+      "action": "looks carefully and answers questions",
+      "result": "Ryan learns that both are matter",
+      "lesson": "observe before answering",
+      "vocab": [
+        {
+          "word": "matter",
+          "meaning": "things with mass and space"
+        },
+        {
+          "word": "stone",
+          "meaning": "small rock"
+        },
+        {
+          "word": "observe",
+          "meaning": "look carefully"
+        }
+      ]
+    },
+    {
+      "id": "049-math-blocks",
+      "num": 49,
+      "level": 3,
+      "category": "School",
+      "emoji": "🧮",
+      "title": "Math Blocks",
+      "setting": "at his desk",
+      "problem": "Ryan has ten blocks to count",
+      "action": "groups them into two rows",
+      "result": "He counts the blocks more easily",
+      "lesson": "group objects to count better",
+      "vocab": [
+        {
+          "word": "groups",
+          "meaning": "puts together"
+        },
+        {
+          "word": "rows",
+          "meaning": "straight lines"
+        },
+        {
+          "word": "easily",
+          "meaning": "without much trouble"
+        }
+      ]
+    },
+    {
+      "id": "050-lunch-box",
+      "num": 50,
+      "level": 3,
+      "category": "Food",
+      "emoji": "🍚",
+      "title": "Lunch Box",
+      "setting": "at school",
+      "problem": "Ryan opens his lunch box and sees rice and chicken",
+      "action": "eats the rice first and saves some chicken",
+      "result": "He finishes his lunch calmly",
+      "lesson": "eat slowly and calmly",
+      "vocab": [
+        {
+          "word": "lunch box",
+          "meaning": "food container"
+        },
+        {
+          "word": "saves",
+          "meaning": "keeps for later"
+        },
+        {
+          "word": "calmly",
+          "meaning": "without rushing"
+        }
+      ]
+    },
+    {
+      "id": "051-crunchy-carrot",
+      "num": 51,
+      "level": 3,
+      "category": "Food",
+      "emoji": "🥕",
+      "title": "Crunchy Carrot",
+      "setting": "at snack time",
+      "problem": "Ryan does not want the carrot at first",
+      "action": "takes one small bite",
+      "result": "He notices it is sweet and crunchy",
+      "lesson": "try a small bite before saying no",
+      "vocab": [
+        {
+          "word": "carrot",
+          "meaning": "orange vegetable"
+        },
+        {
+          "word": "crunchy",
+          "meaning": "makes sound when bitten"
+        },
+        {
+          "word": "notices",
+          "meaning": "sees or realises"
+        }
+      ]
+    },
+    {
+      "id": "052-big-tree-shade",
+      "num": 52,
+      "level": 3,
+      "category": "Nature",
+      "emoji": "🌳",
+      "title": "Big Tree Shade",
+      "setting": "in the park",
+      "problem": "The afternoon sun feels hot",
+      "action": "sits under a big tree",
+      "result": "The shade feels cooler",
+      "lesson": "trees can give shade",
+      "vocab": [
+        {
+          "word": "shade",
+          "meaning": "cool dark area"
+        },
+        {
+          "word": "afternoon",
+          "meaning": "later part of day"
+        },
+        {
+          "word": "cooler",
+          "meaning": "less hot"
+        }
+      ]
+    },
+    {
+      "id": "053-fish-tank",
+      "num": 53,
+      "level": 3,
+      "category": "Nature",
+      "emoji": "🐠",
+      "title": "Fish Tank",
+      "setting": "near the fish tank",
+      "problem": "One fish hides behind a rock",
+      "action": "taps gently and waits",
+      "result": "The fish swims out slowly",
+      "lesson": "be patient with animals",
+      "vocab": [
+        {
+          "word": "hides",
+          "meaning": "cannot be seen"
+        },
+        {
+          "word": "rock",
+          "meaning": "hard stone"
+        },
+        {
+          "word": "patient",
+          "meaning": "able to wait"
+        }
+      ]
+    },
+    {
+      "id": "054-rainbow-after-rain",
+      "num": 54,
+      "level": 3,
+      "category": "Nature",
+      "emoji": "🌈",
+      "title": "Rainbow After Rain",
+      "setting": "near the window",
+      "problem": "Rain stops and sunlight comes out",
+      "action": "looks at the sky",
+      "result": "Ryan sees a rainbow",
+      "lesson": "notice changes in weather",
+      "vocab": [
+        {
+          "word": "rainbow",
+          "meaning": "colours in the sky"
+        },
+        {
+          "word": "sunlight",
+          "meaning": "light from sun"
+        },
+        {
+          "word": "weather",
+          "meaning": "condition of the sky"
+        }
+      ]
+    },
+    {
+      "id": "055-angry-blocks",
+      "num": 55,
+      "level": 3,
+      "category": "Feelings",
+      "emoji": "😤",
+      "title": "Angry Blocks",
+      "setting": "with his blocks",
+      "problem": "The tower falls down again",
+      "action": "takes a deep breath before rebuilding",
+      "result": "He builds a shorter tower",
+      "lesson": "calm down before trying again",
+      "vocab": [
+        {
+          "word": "angry",
+          "meaning": "feeling upset"
+        },
+        {
+          "word": "deep breath",
+          "meaning": "slow big breath"
+        },
+        {
+          "word": "rebuilding",
+          "meaning": "building again"
+        }
+      ]
+    },
+    {
+      "id": "056-missing-mummy",
+      "num": 56,
+      "level": 3,
+      "category": "Feelings",
+      "emoji": "🥺",
+      "title": "Missing Mummy",
+      "setting": "at school",
+      "problem": "Ryan misses Mummy after drop-off",
+      "action": "looks at the family photo in his bag",
+      "result": "He feels brave enough to join class",
+      "lesson": "comfort items can help",
+      "vocab": [
+        {
+          "word": "misses",
+          "meaning": "wants someone nearby"
+        },
+        {
+          "word": "brave",
+          "meaning": "able to try"
+        },
+        {
+          "word": "join",
+          "meaning": "be part of"
+        }
+      ]
+    },
+    {
+      "id": "057-no-climbing",
+      "num": 57,
+      "level": 3,
+      "category": "Safety",
+      "emoji": "🪜",
+      "title": "No Climbing",
+      "setting": "near the shelf",
+      "problem": "A toy is on a high shelf",
+      "action": "asks Daddy to get it",
+      "result": "Daddy takes it down safely",
+      "lesson": "ask adults for high things",
+      "vocab": [
+        {
+          "word": "shelf",
+          "meaning": "place for items"
+        },
+        {
+          "word": "high",
+          "meaning": "far above"
+        },
+        {
+          "word": "adult",
+          "meaning": "grown-up"
+        }
+      ]
+    },
+    {
+      "id": "058-car-seat",
+      "num": 58,
+      "level": 3,
+      "category": "Safety",
+      "emoji": "🚗",
+      "title": "Car Seat",
+      "setting": "in the car",
+      "problem": "The car is ready to move",
+      "action": "buckles his seat belt",
+      "result": "Ryan sits safely during the ride",
+      "lesson": "wear a seat belt",
+      "vocab": [
+        {
+          "word": "buckles",
+          "meaning": "fastens"
+        },
+        {
+          "word": "seat belt",
+          "meaning": "car safety belt"
+        },
+        {
+          "word": "ride",
+          "meaning": "trip in a vehicle"
+        }
+      ]
+    },
+    {
+      "id": "059-new-friend",
+      "num": 59,
+      "level": 3,
+      "category": "Social",
+      "emoji": "🧑‍🤝‍🧑",
+      "title": "New Friend",
+      "setting": "at the playground",
+      "problem": "A new boy wants to play",
+      "action": "says hello and offers a ball",
+      "result": "They play catch together",
+      "lesson": "welcome new friends",
+      "vocab": [
+        {
+          "word": "offers",
+          "meaning": "gives a chance to use"
+        },
+        {
+          "word": "catch",
+          "meaning": "game with ball"
+        },
+        {
+          "word": "welcome",
+          "meaning": "make someone feel accepted"
+        }
+      ]
+    },
+    {
+      "id": "060-use-words",
+      "num": 60,
+      "level": 3,
+      "category": "Social",
+      "emoji": "🗣️",
+      "title": "Use Words",
+      "setting": "with his teacher",
+      "problem": "Ryan wants the red crayon",
+      "action": "says please can I have the red crayon",
+      "result": "The teacher gives it to him",
+      "lesson": "use words to ask clearly",
+      "vocab": [
+        {
+          "word": "crayon",
+          "meaning": "colouring tool"
+        },
+        {
+          "word": "clearly",
+          "meaning": "easy to understand"
+        },
+        {
+          "word": "please",
+          "meaning": "polite word"
+        }
+      ]
+    },
+    {
+      "id": "061-bath-time-plan",
+      "num": 61,
+      "level": 4,
+      "category": "Daily Life",
+      "emoji": "🛁",
+      "title": "Bath Time Plan",
+      "setting": "in the bathroom",
+      "problem": "Ryan wants to keep playing with water",
+      "action": "sets a small timer with Daddy",
+      "result": "When the timer rings, Ryan gets out and dries himself",
+      "lesson": "timers help us change activities",
+      "vocab": [
+        {
+          "word": "timer",
+          "meaning": "counts time"
+        },
+        {
+          "word": "dries",
+          "meaning": "makes not wet"
+        },
+        {
+          "word": "activities",
+          "meaning": "things we do"
+        }
+      ]
+    },
+    {
+      "id": "062-quiet-headphones",
+      "num": 62,
+      "level": 4,
+      "category": "Daily Life",
+      "emoji": "🎧",
+      "title": "Quiet Headphones",
+      "setting": "in a noisy shop",
+      "problem": "The music is too loud for Ryan",
+      "action": "wears his headphones and holds Mummy's hand",
+      "result": "He can walk through the shop calmly",
+      "lesson": "use tools that help your body feel calm",
+      "vocab": [
+        {
+          "word": "noisy",
+          "meaning": "full of sound"
+        },
+        {
+          "word": "headphones",
+          "meaning": "cover ears"
+        },
+        {
+          "word": "calmly",
+          "meaning": "peacefully"
+        }
+      ]
+    },
+    {
+      "id": "063-sun-cream",
+      "num": 63,
+      "level": 4,
+      "category": "Daily Life",
+      "emoji": "🧴",
+      "title": "Sun Cream",
+      "setting": "at the swimming pool",
+      "problem": "The sun is strong and the water is bright",
+      "action": "lets Daddy put sun cream on his arms",
+      "result": "His skin is protected while he plays",
+      "lesson": "protect your skin outdoors",
+      "vocab": [
+        {
+          "word": "sun cream",
+          "meaning": "lotion for sun"
+        },
+        {
+          "word": "protected",
+          "meaning": "kept safe"
+        },
+        {
+          "word": "outdoors",
+          "meaning": "outside"
+        }
+      ]
+    },
+    {
+      "id": "064-shopping-list",
+      "num": 64,
+      "level": 4,
+      "category": "Family",
+      "emoji": "🛒",
+      "title": "Shopping List",
+      "setting": "in the supermarket",
+      "problem": "Mummy needs apples, bread and eggs",
+      "action": "holds the list and points to each item",
+      "result": "They buy the food without forgetting anything",
+      "lesson": "lists help us remember",
+      "vocab": [
+        {
+          "word": "supermarket",
+          "meaning": "large food shop"
+        },
+        {
+          "word": "list",
+          "meaning": "things written down"
+        },
+        {
+          "word": "forgetting",
+          "meaning": "not remembering"
+        }
+      ]
+    },
+    {
+      "id": "065-pancake-morning",
+      "num": 65,
+      "level": 4,
+      "category": "Family",
+      "emoji": "🧑‍🍳",
+      "title": "Pancake Morning",
+      "setting": "in the kitchen",
+      "problem": "Daddy is making pancakes for breakfast",
+      "action": "mixes the batter gently",
+      "result": "The pancakes become soft and round",
+      "lesson": "cooking needs patience",
+      "vocab": [
+        {
+          "word": "pancake",
+          "meaning": "flat cake"
+        },
+        {
+          "word": "batter",
+          "meaning": "wet mixture"
+        },
+        {
+          "word": "gently",
+          "meaning": "softly"
+        }
+      ]
+    },
+    {
+      "id": "066-packing-bag",
+      "num": 66,
+      "level": 4,
+      "category": "Family",
+      "emoji": "🧳",
+      "title": "Packing Bag",
+      "setting": "before a short trip",
+      "problem": "Ryan wants to bring many toys",
+      "action": "chooses only two small toys",
+      "result": "His bag becomes light enough to carry",
+      "lesson": "choose what is important",
+      "vocab": [
+        {
+          "word": "trip",
+          "meaning": "journey"
+        },
+        {
+          "word": "chooses",
+          "meaning": "picks"
+        },
+        {
+          "word": "important",
+          "meaning": "needed most"
+        }
+      ]
+    },
+    {
+      "id": "067-show-and-tell",
+      "num": 67,
+      "level": 4,
+      "category": "School",
+      "emoji": "📝",
+      "title": "Show and Tell",
+      "setting": "in class",
+      "problem": "Ryan wants to talk about his toy car",
+      "action": "practises three sentences with Daddy",
+      "result": "He tells the class about the wheels and colour",
+      "lesson": "practice helps speaking",
+      "vocab": [
+        {
+          "word": "practises",
+          "meaning": "tries again and again"
+        },
+        {
+          "word": "sentences",
+          "meaning": "groups of words"
+        },
+        {
+          "word": "wheels",
+          "meaning": "round parts that roll"
+        }
+      ]
+    },
+    {
+      "id": "068-long-and-short",
+      "num": 68,
+      "level": 4,
+      "category": "School",
+      "emoji": "📏",
+      "title": "Long and Short",
+      "setting": "at the math table",
+      "problem": "The teacher gives Ryan two rulers",
+      "action": "compares the rulers carefully",
+      "result": "He finds which ruler is longer",
+      "lesson": "compare objects carefully",
+      "vocab": [
+        {
+          "word": "ruler",
+          "meaning": "measuring tool"
+        },
+        {
+          "word": "compares",
+          "meaning": "looks for difference"
+        },
+        {
+          "word": "longer",
+          "meaning": "more length"
+        }
+      ]
+    },
+    {
+      "id": "069-teacher-s-question",
+      "num": 69,
+      "level": 4,
+      "category": "School",
+      "emoji": "🧑‍🏫",
+      "title": "Teacher's Question",
+      "setting": "during lesson",
+      "problem": "The teacher asks why leaves need light",
+      "action": "thinks first before answering",
+      "result": "Ryan says plants use light to make food",
+      "lesson": "think before speaking",
+      "vocab": [
+        {
+          "word": "leaves",
+          "meaning": "parts of plant"
+        },
+        {
+          "word": "light",
+          "meaning": "brightness"
+        },
+        {
+          "word": "answering",
+          "meaning": "replying"
+        }
+      ]
+    },
+    {
+      "id": "070-sandwich-choice",
+      "num": 70,
+      "level": 4,
+      "category": "Food",
+      "emoji": "🥪",
+      "title": "Sandwich Choice",
+      "setting": "at lunch",
+      "problem": "Ryan can choose cheese or egg sandwich",
+      "action": "chooses egg because he ate cheese yesterday",
+      "result": "He enjoys a different lunch today",
+      "lesson": "try variety in food",
+      "vocab": [
+        {
+          "word": "sandwich",
+          "meaning": "bread with filling"
+        },
+        {
+          "word": "different",
+          "meaning": "not the same"
+        },
+        {
+          "word": "variety",
+          "meaning": "different kinds"
+        }
+      ]
+    },
+    {
+      "id": "071-watermelon-seeds",
+      "num": 71,
+      "level": 4,
+      "category": "Food",
+      "emoji": "🍉",
+      "title": "Watermelon Seeds",
+      "setting": "at a picnic",
+      "problem": "Ryan sees black seeds in the watermelon",
+      "action": "removes the seeds before eating",
+      "result": "He eats the sweet red part safely",
+      "lesson": "notice small details in food",
+      "vocab": [
+        {
+          "word": "seeds",
+          "meaning": "small plant parts"
+        },
+        {
+          "word": "removes",
+          "meaning": "takes away"
+        },
+        {
+          "word": "picnic",
+          "meaning": "meal outdoors"
+        }
+      ]
+    },
+    {
+      "id": "072-beach-waves",
+      "num": 72,
+      "level": 4,
+      "category": "Nature",
+      "emoji": "🌊",
+      "title": "Beach Waves",
+      "setting": "at the beach",
+      "problem": "Ryan wants to stand near the waves",
+      "action": "stays beside Daddy and watches the water",
+      "result": "The wave comes and goes without touching his shoes",
+      "lesson": "stay safe near water",
+      "vocab": [
+        {
+          "word": "waves",
+          "meaning": "moving sea water"
+        },
+        {
+          "word": "beside",
+          "meaning": "next to"
+        },
+        {
+          "word": "beach",
+          "meaning": "sandy place near sea"
+        }
+      ]
+    },
+    {
+      "id": "073-growing-bean",
+      "num": 73,
+      "level": 4,
+      "category": "Nature",
+      "emoji": "🪴",
+      "title": "Growing Bean",
+      "setting": "at home",
+      "problem": "Ryan puts a bean on wet cotton",
+      "action": "checks it every morning",
+      "result": "After a few days, a tiny root grows",
+      "lesson": "living things change over time",
+      "vocab": [
+        {
+          "word": "bean",
+          "meaning": "seed of a plant"
+        },
+        {
+          "word": "cotton",
+          "meaning": "soft white material"
+        },
+        {
+          "word": "root",
+          "meaning": "plant part that takes water"
+        }
+      ]
+    },
+    {
+      "id": "074-slow-snail",
+      "num": 74,
+      "level": 4,
+      "category": "Nature",
+      "emoji": "🐌",
+      "title": "Slow Snail",
+      "setting": "on the garden path",
+      "problem": "A snail is moving across the path",
+      "action": "waits and watches its body stretch",
+      "result": "The snail reaches the leaves",
+      "lesson": "some animals move slowly",
+      "vocab": [
+        {
+          "word": "snail",
+          "meaning": "slow animal with shell"
+        },
+        {
+          "word": "stretch",
+          "meaning": "make longer"
+        },
+        {
+          "word": "reaches",
+          "meaning": "gets to"
+        }
+      ]
+    },
+    {
+      "id": "075-trying-again",
+      "num": 75,
+      "level": 4,
+      "category": "Feelings",
+      "emoji": "😬",
+      "title": "Trying Again",
+      "setting": "during writing time",
+      "problem": "Ryan writes a letter the wrong way",
+      "action": "erases it and tries again",
+      "result": "The second letter looks better",
+      "lesson": "mistakes help us learn",
+      "vocab": [
+        {
+          "word": "erases",
+          "meaning": "rubs out"
+        },
+        {
+          "word": "wrong",
+          "meaning": "not correct"
+        },
+        {
+          "word": "mistakes",
+          "meaning": "things not done correctly"
+        }
+      ]
+    },
+    {
+      "id": "076-feeling-shy",
+      "num": 76,
+      "level": 4,
+      "category": "Feelings",
+      "emoji": "🫣",
+      "title": "Feeling Shy",
+      "setting": "at a birthday party",
+      "problem": "Many children are playing loudly",
+      "action": "stands near Mummy at first",
+      "result": "Later he waves to one child and joins the game",
+      "lesson": "take small steps when shy",
+      "vocab": [
+        {
+          "word": "shy",
+          "meaning": "nervous with people"
+        },
+        {
+          "word": "waves",
+          "meaning": "moves hand to greet"
+        },
+        {
+          "word": "joins",
+          "meaning": "takes part"
+        }
+      ]
+    },
+    {
+      "id": "077-fire-alarm",
+      "num": 77,
+      "level": 4,
+      "category": "Safety",
+      "emoji": "🧯",
+      "title": "Fire Alarm",
+      "setting": "in the building",
+      "problem": "The fire alarm rings loudly",
+      "action": "walks with his class to the meeting point",
+      "result": "The teacher counts everyone outside",
+      "lesson": "follow adults during emergencies",
+      "vocab": [
+        {
+          "word": "alarm",
+          "meaning": "warning sound"
+        },
+        {
+          "word": "meeting point",
+          "meaning": "safe gathering place"
+        },
+        {
+          "word": "emergencies",
+          "meaning": "danger situations"
+        }
+      ]
+    },
+    {
+      "id": "078-bike-helmet",
+      "num": 78,
+      "level": 4,
+      "category": "Safety",
+      "emoji": "🚲",
+      "title": "Bike Helmet",
+      "setting": "at the park connector",
+      "problem": "Ryan wants to ride his bicycle",
+      "action": "wears his helmet before starting",
+      "result": "His head is protected during the ride",
+      "lesson": "wear safety gear",
+      "vocab": [
+        {
+          "word": "helmet",
+          "meaning": "head protection"
+        },
+        {
+          "word": "bicycle",
+          "meaning": "two-wheel vehicle"
+        },
+        {
+          "word": "protected",
+          "meaning": "kept safe"
+        }
+      ]
+    },
+    {
+      "id": "079-board-game",
+      "num": 79,
+      "level": 4,
+      "category": "Social",
+      "emoji": "🎲",
+      "title": "Board Game",
+      "setting": "with Bryan",
+      "problem": "Ryan loses the first game",
+      "action": "says good game and asks to play again",
+      "result": "Bryan smiles and sets up the board",
+      "lesson": "be a good sport",
+      "vocab": [
+        {
+          "word": "board game",
+          "meaning": "game on a board"
+        },
+        {
+          "word": "loses",
+          "meaning": "does not win"
+        },
+        {
+          "word": "sport",
+          "meaning": "fair player attitude"
+        }
+      ]
+    },
+    {
+      "id": "080-taking-turns",
+      "num": 80,
+      "level": 4,
+      "category": "Social",
+      "emoji": "🧑‍🤝‍🧑",
+      "title": "Taking Turns",
+      "setting": "on the swing",
+      "problem": "Ryan wants to swing for a long time",
+      "action": "counts ten pushes and gives Ben a turn",
+      "result": "Both boys enjoy the playground",
+      "lesson": "taking turns is fair",
+      "vocab": [
+        {
+          "word": "swing",
+          "meaning": "playground seat"
+        },
+        {
+          "word": "pushes",
+          "meaning": "moves forward"
+        },
+        {
+          "word": "fair",
+          "meaning": "right for everyone"
+        }
+      ]
+    },
+    {
+      "id": "081-weekend-plan",
+      "num": 81,
+      "level": 5,
+      "category": "Daily Life",
+      "emoji": "🗓️",
+      "title": "Weekend Plan",
+      "setting": "at home on Saturday",
+      "problem": "Ryan wants to watch cartoons all morning",
+      "action": "makes a plan with Daddy for reading, snack and play",
+      "result": "He enjoys cartoons after finishing his reading",
+      "lesson": "balance fun and learning",
+      "vocab": [
+        {
+          "word": "plan",
+          "meaning": "steps for later"
+        },
+        {
+          "word": "cartoons",
+          "meaning": "animated shows"
+        },
+        {
+          "word": "balance",
+          "meaning": "give time to different things"
+        }
+      ]
+    },
+    {
+      "id": "082-remembering-steps",
+      "num": 82,
+      "level": 5,
+      "category": "Daily Life",
+      "emoji": "🧠",
+      "title": "Remembering Steps",
+      "setting": "before leaving home",
+      "problem": "Ryan forgets his water bottle twice this week",
+      "action": "uses a picture checklist near the door",
+      "result": "He checks bag, bottle and shoes before going out",
+      "lesson": "checklists help memory",
+      "vocab": [
+        {
+          "word": "forgets",
+          "meaning": "does not remember"
+        },
+        {
+          "word": "checklist",
+          "meaning": "list to check"
+        },
+        {
+          "word": "memory",
+          "meaning": "ability to remember"
+        }
+      ]
+    },
+    {
+      "id": "083-messy-table",
+      "num": 83,
+      "level": 5,
+      "category": "Daily Life",
+      "emoji": "🧹",
+      "title": "Messy Table",
+      "setting": "after art time",
+      "problem": "Paper, crayons and glue are across the table",
+      "action": "sorts the items into boxes",
+      "result": "The table is clear enough for dinner",
+      "lesson": "sorting makes cleanup easier",
+      "vocab": [
+        {
+          "word": "sorts",
+          "meaning": "puts into groups"
+        },
+        {
+          "word": "glue",
+          "meaning": "sticky material"
+        },
+        {
+          "word": "clear",
+          "meaning": "empty and ready"
+        }
+      ]
+    },
+    {
+      "id": "084-family-rules",
+      "num": 84,
+      "level": 5,
+      "category": "Family",
+      "emoji": "👨‍👩‍👧‍👦",
+      "title": "Family Rules",
+      "setting": "during screen time",
+      "problem": "Ryan wants more tablet time after the timer ends",
+      "action": "hands the tablet to Mummy and chooses a book",
+      "result": "Everyone follows the family rule",
+      "lesson": "rules help the family work together",
+      "vocab": [
+        {
+          "word": "screen time",
+          "meaning": "time using devices"
+        },
+        {
+          "word": "timer",
+          "meaning": "time counter"
+        },
+        {
+          "word": "rule",
+          "meaning": "agreed instruction"
+        }
+      ]
+    },
+    {
+      "id": "085-helping-with-dinner",
+      "num": 85,
+      "level": 5,
+      "category": "Family",
+      "emoji": "🧑‍🍳",
+      "title": "Helping With Dinner",
+      "setting": "in the kitchen",
+      "problem": "Mummy is busy cooking and setting plates",
+      "action": "places spoons beside each plate",
+      "result": "Dinner starts sooner because everyone helps",
+      "lesson": "teamwork makes jobs easier",
+      "vocab": [
+        {
+          "word": "busy",
+          "meaning": "having many things to do"
+        },
+        {
+          "word": "beside",
+          "meaning": "next to"
+        },
+        {
+          "word": "teamwork",
+          "meaning": "working together"
+        }
+      ]
+    },
+    {
+      "id": "086-long-car-ride",
+      "num": 86,
+      "level": 5,
+      "category": "Family",
+      "emoji": "🚙",
+      "title": "Long Car Ride",
+      "setting": "on the way to Malaysia",
+      "problem": "Ryan feels bored during the long ride",
+      "action": "looks for red cars and counts them",
+      "result": "The counting game makes the ride feel shorter",
+      "lesson": "simple games can make waiting easier",
+      "vocab": [
+        {
+          "word": "bored",
+          "meaning": "not interested"
+        },
+        {
+          "word": "counts",
+          "meaning": "says numbers"
+        },
+        {
+          "word": "ride",
+          "meaning": "journey in vehicle"
+        }
+      ]
+    },
+    {
+      "id": "087-class-experiment",
+      "num": 87,
+      "level": 5,
+      "category": "School",
+      "emoji": "🔬",
+      "title": "Class Experiment",
+      "setting": "during science lesson",
+      "problem": "The class tests which object can float",
+      "action": "places a leaf, coin and pencil in water",
+      "result": "Ryan sees that the leaf floats but the coin sinks",
+      "lesson": "experiments help us learn by observing",
+      "vocab": [
+        {
+          "word": "experiment",
+          "meaning": "test to learn"
+        },
+        {
+          "word": "float",
+          "meaning": "stay on top of water"
+        },
+        {
+          "word": "sinks",
+          "meaning": "goes down in water"
+        }
+      ]
+    },
+    {
+      "id": "088-reading-buddy",
+      "num": 88,
+      "level": 5,
+      "category": "School",
+      "emoji": "📖",
+      "title": "Reading Buddy",
+      "setting": "in the library corner",
+      "problem": "Ryan finds a long word in his book",
+      "action": "breaks the word into smaller sounds",
+      "result": "He reads the word with help from his buddy",
+      "lesson": "break hard words into parts",
+      "vocab": [
+        {
+          "word": "buddy",
+          "meaning": "friend who helps"
+        },
+        {
+          "word": "sounds",
+          "meaning": "parts of words"
+        },
+        {
+          "word": "parts",
+          "meaning": "smaller pieces"
+        }
+      ]
+    },
+    {
+      "id": "089-class-presentation",
+      "num": 89,
+      "level": 5,
+      "category": "School",
+      "emoji": "🎤",
+      "title": "Class Presentation",
+      "setting": "in front of the class",
+      "problem": "Ryan feels nervous before speaking",
+      "action": "takes one deep breath and looks at his picture card",
+      "result": "He says two clear sentences about his drawing",
+      "lesson": "pictures can support speaking",
+      "vocab": [
+        {
+          "word": "presentation",
+          "meaning": "talk to a group"
+        },
+        {
+          "word": "nervous",
+          "meaning": "worried"
+        },
+        {
+          "word": "support",
+          "meaning": "help"
+        }
+      ]
+    },
+    {
+      "id": "090-trying-salad",
+      "num": 90,
+      "level": 5,
+      "category": "Food",
+      "emoji": "🥗",
+      "title": "Trying Salad",
+      "setting": "at dinner",
+      "problem": "Ryan thinks the salad will taste strange",
+      "action": "tries cucumber with a small drop of sauce",
+      "result": "He decides the cucumber is crunchy and cool",
+      "lesson": "new food can be tried in small steps",
+      "vocab": [
+        {
+          "word": "salad",
+          "meaning": "mixed vegetables"
+        },
+        {
+          "word": "strange",
+          "meaning": "not familiar"
+        },
+        {
+          "word": "cucumber",
+          "meaning": "green vegetable"
+        }
+      ]
+    },
+    {
+      "id": "091-boiled-egg",
+      "num": 91,
+      "level": 5,
+      "category": "Food",
+      "emoji": "🥚",
+      "title": "Boiled Egg",
+      "setting": "at breakfast",
+      "problem": "The boiled egg is too hot to peel",
+      "action": "waits for Daddy to put it in cool water",
+      "result": "The shell comes off more easily",
+      "lesson": "waiting can make a task safer",
+      "vocab": [
+        {
+          "word": "boiled",
+          "meaning": "cooked in hot water"
+        },
+        {
+          "word": "peel",
+          "meaning": "remove outside"
+        },
+        {
+          "word": "shell",
+          "meaning": "hard outside of egg"
+        }
+      ]
+    },
+    {
+      "id": "092-rocks-and-sand",
+      "num": 92,
+      "level": 5,
+      "category": "Nature",
+      "emoji": "🪨",
+      "title": "Rocks and Sand",
+      "setting": "at the beach",
+      "problem": "Ryan collects a smooth rock and some sand",
+      "action": "compares how they feel in his hand",
+      "result": "The rock is hard but the sand is loose",
+      "lesson": "objects can have different textures",
+      "vocab": [
+        {
+          "word": "smooth",
+          "meaning": "not rough"
+        },
+        {
+          "word": "loose",
+          "meaning": "not stuck together"
+        },
+        {
+          "word": "texture",
+          "meaning": "how something feels"
+        }
+      ]
+    },
+    {
+      "id": "093-garden-lizard",
+      "num": 93,
+      "level": 5,
+      "category": "Nature",
+      "emoji": "🦎",
+      "title": "Garden Lizard",
+      "setting": "beside a plant pot",
+      "problem": "A small lizard runs across the floor",
+      "action": "stays still and watches from far away",
+      "result": "The lizard hides under the leaves",
+      "lesson": "wild animals need space",
+      "vocab": [
+        {
+          "word": "lizard",
+          "meaning": "small reptile"
+        },
+        {
+          "word": "still",
+          "meaning": "not moving"
+        },
+        {
+          "word": "space",
+          "meaning": "room around something"
+        }
+      ]
+    },
+    {
+      "id": "094-moon-at-night",
+      "num": 94,
+      "level": 5,
+      "category": "Nature",
+      "emoji": "🌙",
+      "title": "Moon at Night",
+      "setting": "near the window at night",
+      "problem": "Ryan sees the moon but cannot see the sun",
+      "action": "asks Daddy why the sky is dark",
+      "result": "Daddy explains that night comes when our side faces away from the sun",
+      "lesson": "asking questions helps us learn",
+      "vocab": [
+        {
+          "word": "moon",
+          "meaning": "bright object at night"
+        },
+        {
+          "word": "explains",
+          "meaning": "makes clear"
+        },
+        {
+          "word": "questions",
+          "meaning": "things we ask"
+        }
+      ]
+    },
+    {
+      "id": "095-sad-goodbye",
+      "num": 95,
+      "level": 5,
+      "category": "Feelings",
+      "emoji": "😢",
+      "title": "Sad Goodbye",
+      "setting": "outside the classroom",
+      "problem": "Ryan feels sad when Daddy leaves",
+      "action": "waves goodbye and holds his small photo card",
+      "result": "After a few minutes, he starts morning work",
+      "lesson": "feelings can change with time",
+      "vocab": [
+        {
+          "word": "goodbye",
+          "meaning": "leaving words"
+        },
+        {
+          "word": "photo card",
+          "meaning": "small picture card"
+        },
+        {
+          "word": "change",
+          "meaning": "become different"
+        }
+      ]
+    },
+    {
+      "id": "096-calm-corner",
+      "num": 96,
+      "level": 5,
+      "category": "Feelings",
+      "emoji": "😌",
+      "title": "Calm Corner",
+      "setting": "in the calm corner",
+      "problem": "Ryan feels upset after a noisy game",
+      "action": "squeezes a soft ball and breathes slowly",
+      "result": "His body feels ready to join again",
+      "lesson": "calming strategies help the body",
+      "vocab": [
+        {
+          "word": "upset",
+          "meaning": "not happy"
+        },
+        {
+          "word": "squeezes",
+          "meaning": "presses tightly"
+        },
+        {
+          "word": "strategies",
+          "meaning": "helpful methods"
+        }
+      ]
+    },
+    {
+      "id": "097-mrt-platform",
+      "num": 97,
+      "level": 5,
+      "category": "Safety",
+      "emoji": "🚇",
+      "title": "MRT Platform",
+      "setting": "at the MRT station",
+      "problem": "The train arrives and many people move quickly",
+      "action": "stands behind the yellow line with Mummy",
+      "result": "He waits until the doors open fully",
+      "lesson": "wait safely near trains",
+      "vocab": [
+        {
+          "word": "platform",
+          "meaning": "place to wait for train"
+        },
+        {
+          "word": "yellow line",
+          "meaning": "safety line"
+        },
+        {
+          "word": "fully",
+          "meaning": "completely"
+        }
+      ]
+    },
+    {
+      "id": "098-hot-pan",
+      "num": 98,
+      "level": 5,
+      "category": "Safety",
+      "emoji": "🍳",
+      "title": "Hot Pan",
+      "setting": "in the kitchen",
+      "problem": "A pan on the stove is still hot after cooking",
+      "action": "keeps his hands away and tells Daddy",
+      "result": "Daddy moves the pan to a safe place",
+      "lesson": "tell adults about danger",
+      "vocab": [
+        {
+          "word": "stove",
+          "meaning": "cooking heater"
+        },
+        {
+          "word": "pan",
+          "meaning": "cooking tool"
+        },
+        {
+          "word": "danger",
+          "meaning": "something unsafe"
+        }
+      ]
+    },
+    {
+      "id": "099-solving-a-problem",
+      "num": 99,
+      "level": 5,
+      "category": "Social",
+      "emoji": "🧑‍🤝‍🧑",
+      "title": "Solving a Problem",
+      "setting": "during block play",
+      "problem": "Ryan and Ben both want the same long block",
+      "action": "uses words to ask for a turn after Ben",
+      "result": "Ben uses it first, then passes it to Ryan",
+      "lesson": "talking can solve problems",
+      "vocab": [
+        {
+          "word": "problem",
+          "meaning": "something to solve"
+        },
+        {
+          "word": "passes",
+          "meaning": "gives to someone"
+        },
+        {
+          "word": "solve",
+          "meaning": "fix or answer"
+        }
+      ]
+    },
+    {
+      "id": "100-thank-you-note",
+      "num": 100,
+      "level": 5,
+      "category": "Social",
+      "emoji": "💌",
+      "title": "Thank You Note",
+      "setting": "after receiving a gift",
+      "problem": "Auntie gives Ryan a new story book",
+      "action": "draws a small picture and writes thank you",
+      "result": "Auntie feels happy and appreciated",
+      "lesson": "show gratitude when people are kind",
+      "vocab": [
+        {
+          "word": "gift",
+          "meaning": "present"
+        },
+        {
+          "word": "appreciated",
+          "meaning": "valued and thanked"
+        },
+        {
+          "word": "gratitude",
+          "meaning": "thankful feeling"
+        }
+      ]
+    }
+  ],
+  "pools": {
+    "settings": [
+      "in the kitchen",
+      "near the door",
+      "in his bedroom",
+      "in the bathroom",
+      "at the table",
+      "in the living room",
+      "at home",
+      "beside the sofa",
+      "at his desk",
+      "at the bus stop",
+      "at snack time",
+      "at dinner",
+      "near the window",
+      "by the window",
+      "on the balcony",
+      "in the mirror",
+      "on the sofa",
+      "at the crossing",
+      "with his blocks",
+      "near the shoe rack",
+      "at breakfast",
+      "in the hall",
+      "in the classroom",
+      "at his school table",
+      "in school",
+      "in the garden",
+      "near the wall",
+      "at the playground",
+      "in the mall",
+      "at the lift lobby",
+      "with his friend Ben",
+      "after a game",
+      "at the play table",
+      "beside the bed",
+      "at the park",
+      "in the school library",
+      "at school",
+      "in the park",
+      "near the fish tank",
+      "near the shelf",
+      "in the car",
+      "with his teacher",
+      "in a noisy shop",
+      "at the swimming pool",
+      "in the supermarket",
+      "before a short trip",
+      "in class",
+      "at the math table",
+      "during lesson",
+      "at lunch",
+      "at a picnic",
+      "at the beach",
+      "on the garden path",
+      "during writing time",
+      "at a birthday party",
+      "in the building",
+      "at the park connector",
+      "with Bryan",
+      "on the swing",
+      "at home on Saturday",
+      "before leaving home",
+      "after art time",
+      "during screen time",
+      "on the way to Malaysia",
+      "during science lesson",
+      "in the library corner",
+      "in front of the class",
+      "beside a plant pot",
+      "near the window at night",
+      "outside the classroom",
+      "in the calm corner",
+      "at the MRT station",
+      "during block play",
+      "after receiving a gift"
+    ],
+    "problems": [
+      "His cup is empty",
+      "One shoe is missing",
+      "Teddy is on the floor",
+      "His toothbrush is wet",
+      "A banana is on the plate",
+      "Baby Maple is crying",
+      "Daddy opens the door",
+      "Socks are on the floor",
+      "His book is on the table",
+      "His pencil is blunt",
+      "The bus is coming",
+      "The apple is dirty",
+      "The soup is hot",
+      "A bird is singing",
+      "Rain falls outside",
+      "The soil is dry",
+      "Ryan sees his face",
+      "Ryan feels sleepy",
+      "The traffic light is red",
+      "Ben wants a block",
+      "His hands are sticky after eating mango",
+      "The sun is bright outside",
+      "An ice cube falls on the table",
+      "Grandma calls on the phone",
+      "The milk bottle is heavy",
+      "Crumbs are on the floor",
+      "The teacher gives Ryan a story book",
+      "His picture has no colour",
+      "The bell rings loudly",
+      "The toast pops up from the toaster",
+      "Ryan sees five strawberries",
+      "A butterfly lands on a flower",
+      "Many ants walk in a line",
+      "The wind blows Ryan's paper away",
+      "A loud sound makes Ryan worried",
+      "Daddy makes a silly face",
+      "The lift door opens",
+      "Ryan sees a power socket",
+      "Ryan bumps Ben by accident",
+      "Ryan's friend wins the game",
+      "One puzzle piece does not fit",
+      "The clock shows that school time is near",
+      "Ryan has one blue sock and one black sock",
+      "Mummy is carrying bowls to the table",
+      "Everyone wants to take a family photo",
+      "Ryan wants to make a card for Bryan",
+      "Some children are reading quietly",
+      "The teacher shows a cup of water and a stone",
+      "Ryan has ten blocks to count",
+      "Ryan opens his lunch box and sees rice and chicken",
+      "Ryan does not want the carrot at first",
+      "The afternoon sun feels hot",
+      "One fish hides behind a rock",
+      "Rain stops and sunlight comes out",
+      "The tower falls down again",
+      "Ryan misses Mummy after drop-off",
+      "A toy is on a high shelf",
+      "The car is ready to move",
+      "A new boy wants to play",
+      "Ryan wants the red crayon",
+      "Ryan wants to keep playing with water",
+      "The music is too loud for Ryan",
+      "The sun is strong and the water is bright",
+      "Mummy needs apples, bread and eggs",
+      "Daddy is making pancakes for breakfast",
+      "Ryan wants to bring many toys",
+      "Ryan wants to talk about his toy car",
+      "The teacher gives Ryan two rulers",
+      "The teacher asks why leaves need light",
+      "Ryan can choose cheese or egg sandwich",
+      "Ryan sees black seeds in the watermelon",
+      "Ryan wants to stand near the waves",
+      "Ryan puts a bean on wet cotton",
+      "A snail is moving across the path",
+      "Ryan writes a letter the wrong way",
+      "Many children are playing loudly",
+      "The fire alarm rings loudly",
+      "Ryan wants to ride his bicycle",
+      "Ryan loses the first game",
+      "Ryan wants to swing for a long time",
+      "Ryan wants to watch cartoons all morning",
+      "Ryan forgets his water bottle twice this week",
+      "Paper, crayons and glue are across the table",
+      "Ryan wants more tablet time after the timer ends",
+      "Mummy is busy cooking and setting plates",
+      "Ryan feels bored during the long ride",
+      "The class tests which object can float",
+      "Ryan finds a long word in his book",
+      "Ryan feels nervous before speaking",
+      "Ryan thinks the salad will taste strange",
+      "The boiled egg is too hot to peel",
+      "Ryan collects a smooth rock and some sand",
+      "A small lizard runs across the floor",
+      "Ryan sees the moon but cannot see the sun",
+      "Ryan feels sad when Daddy leaves",
+      "Ryan feels upset after a noisy game",
+      "The train arrives and many people move quickly",
+      "A pan on the stove is still hot after cooking",
+      "Ryan and Ben both want the same long block",
+      "Auntie gives Ryan a new story book"
+    ],
+    "actions": [
+      "asks for water politely",
+      "looks under the chair",
+      "puts Teddy on the bed",
+      "brushes his teeth slowly",
+      "peels the banana",
+      "gives her a soft toy",
+      "runs to say hello",
+      "puts the socks in the basket",
+      "puts the book in his bag",
+      "uses a sharpener",
+      "holds Daddy's hand",
+      "washes the apple",
+      "blows on the spoon",
+      "listens quietly",
+      "watches the raindrops",
+      "gives the plant water",
+      "smiles at himself",
+      "puts his head on a pillow",
+      "waits with Daddy",
+      "shares one block",
+      "washes with soap and water",
+      "wears his blue cap",
+      "picks it up with a spoon",
+      "says hello and listens",
+      "asks Mummy for help",
+      "uses a small broom",
+      "reads the first page",
+      "chooses red and yellow crayons",
+      "lines up with his class",
+      "waits before touching it",
+      "counts them before eating",
+      "watches without touching it",
+      "steps around the ants",
+      "runs after it carefully",
+      "covers his ears and stands near Daddy",
+      "laughs and claps",
+      "waits for people to come out first",
+      "keeps his fingers away",
+      "says sorry to Ben",
+      "claps and says good job",
+      "turns the piece around and tries again",
+      "packs his water bottle and book",
+      "looks in the drawer for the matching sock",
+      "carries the spoons carefully",
+      "stands still and smiles",
+      "draws a cake and writes his name",
+      "uses a soft voice",
+      "looks carefully and answers questions",
+      "groups them into two rows",
+      "eats the rice first and saves some chicken",
+      "takes one small bite",
+      "sits under a big tree",
+      "taps gently and waits",
+      "looks at the sky",
+      "takes a deep breath before rebuilding",
+      "looks at the family photo in his bag",
+      "asks Daddy to get it",
+      "buckles his seat belt",
+      "says hello and offers a ball",
+      "says please can I have the red crayon",
+      "sets a small timer with Daddy",
+      "wears his headphones and holds Mummy's hand",
+      "lets Daddy put sun cream on his arms",
+      "holds the list and points to each item",
+      "mixes the batter gently",
+      "chooses only two small toys",
+      "practises three sentences with Daddy",
+      "compares the rulers carefully",
+      "thinks first before answering",
+      "chooses egg because he ate cheese yesterday",
+      "removes the seeds before eating",
+      "stays beside Daddy and watches the water",
+      "checks it every morning",
+      "waits and watches its body stretch",
+      "erases it and tries again",
+      "stands near Mummy at first",
+      "walks with his class to the meeting point",
+      "wears his helmet before starting",
+      "says good game and asks to play again",
+      "counts ten pushes and gives Ben a turn",
+      "makes a plan with Daddy for reading, snack and play",
+      "uses a picture checklist near the door",
+      "sorts the items into boxes",
+      "hands the tablet to Mummy and chooses a book",
+      "places spoons beside each plate",
+      "looks for red cars and counts them",
+      "places a leaf, coin and pencil in water",
+      "breaks the word into smaller sounds",
+      "takes one deep breath and looks at his picture card",
+      "tries cucumber with a small drop of sauce",
+      "waits for Daddy to put it in cool water",
+      "compares how they feel in his hand",
+      "stays still and watches from far away",
+      "asks Daddy why the sky is dark",
+      "waves goodbye and holds his small photo card",
+      "squeezes a soft ball and breathes slowly",
+      "stands behind the yellow line with Mummy",
+      "keeps his hands away and tells Daddy",
+      "uses words to ask for a turn after Ben",
+      "draws a small picture and writes thank you"
+    ],
+    "results": [
+      "Mummy gives him a cup of water",
+      "He finds the shoe",
+      "The room looks neat",
+      "His mouth feels clean",
+      "He eats a healthy snack",
+      "Maple smiles",
+      "Daddy smiles at Ryan",
+      "Mummy says thank you",
+      "He is ready for school",
+      "The pencil can write well",
+      "Ryan gets on safely",
+      "The apple is clean",
+      "He eats without burning his mouth",
+      "The bird keeps singing",
+      "He stays dry inside",
+      "The plant looks fresh",
+      "He feels happy",
+      "He rests quietly",
+      "They cross when it turns green",
+      "They build together",
+      "The sticky feeling goes away",
+      "His eyes feel more comfortable",
+      "The table does not get too wet",
+      "Grandma is happy to hear him",
+      "Mummy pours milk into his cup",
+      "The floor becomes clean",
+      "He learns about a brave rabbit",
+      "The picture looks bright",
+      "The class walks to the hall",
+      "The toast becomes safe to hold",
+      "He knows how many are left",
+      "The butterfly flies away safely",
+      "The ants keep carrying food",
+      "He catches the paper near the bench",
+      "He feels calm again",
+      "Everyone laughs together",
+      "Then he goes in with Mummy",
+      "Daddy says that is safe",
+      "Ben feels better",
+      "His friend smiles",
+      "The piece fits into the picture",
+      "Ryan leaves home on time",
+      "He finds another blue sock",
+      "Dinner is ready faster",
+      "The photo looks clear",
+      "Bryan feels loved",
+      "Everyone can enjoy the books",
+      "Ryan learns that both are matter",
+      "He counts the blocks more easily",
+      "He finishes his lunch calmly",
+      "He notices it is sweet and crunchy",
+      "The shade feels cooler",
+      "The fish swims out slowly",
+      "Ryan sees a rainbow",
+      "He builds a shorter tower",
+      "He feels brave enough to join class",
+      "Daddy takes it down safely",
+      "Ryan sits safely during the ride",
+      "They play catch together",
+      "The teacher gives it to him",
+      "When the timer rings, Ryan gets out and dries himself",
+      "He can walk through the shop calmly",
+      "His skin is protected while he plays",
+      "They buy the food without forgetting anything",
+      "The pancakes become soft and round",
+      "His bag becomes light enough to carry",
+      "He tells the class about the wheels and colour",
+      "He finds which ruler is longer",
+      "Ryan says plants use light to make food",
+      "He enjoys a different lunch today",
+      "He eats the sweet red part safely",
+      "The wave comes and goes without touching his shoes",
+      "After a few days, a tiny root grows",
+      "The snail reaches the leaves",
+      "The second letter looks better",
+      "Later he waves to one child and joins the game",
+      "The teacher counts everyone outside",
+      "His head is protected during the ride",
+      "Bryan smiles and sets up the board",
+      "Both boys enjoy the playground",
+      "He enjoys cartoons after finishing his reading",
+      "He checks bag, bottle and shoes before going out",
+      "The table is clear enough for dinner",
+      "Everyone follows the family rule",
+      "Dinner starts sooner because everyone helps",
+      "The counting game makes the ride feel shorter",
+      "Ryan sees that the leaf floats but the coin sinks",
+      "He reads the word with help from his buddy",
+      "He says two clear sentences about his drawing",
+      "He decides the cucumber is crunchy and cool",
+      "The shell comes off more easily",
+      "The rock is hard but the sand is loose",
+      "The lizard hides under the leaves",
+      "Daddy explains that night comes when our side faces away from the sun",
+      "After a few minutes, he starts morning work",
+      "His body feels ready to join again",
+      "He waits until the doors open fully",
+      "Daddy moves the pan to a safe place",
+      "Ben uses it first, then passes it to Ryan",
+      "Auntie feels happy and appreciated"
+    ],
+    "lessons": [
+      "use polite words",
+      "look carefully",
+      "keep things tidy",
+      "take care of teeth",
+      "eat healthy food",
+      "be gentle",
+      "greet people nicely",
+      "help at home",
+      "prepare early",
+      "use tools safely",
+      "stay close to adults",
+      "wash food before eating",
+      "be careful with hot food",
+      "listen quietly",
+      "stay indoors during rain",
+      "plants need water",
+      "notice feelings",
+      "rest when tired",
+      "wait before crossing",
+      "share with friends",
+      "clean hands before touching toys",
+      "protect yourself from strong sunlight",
+      "clean small messes quickly",
+      "speak clearly on calls",
+      "ask for help when needed",
+      "help keep home clean",
+      "books can teach new ideas",
+      "finish work carefully",
+      "follow school routines",
+      "hot things need time to cool",
+      "count carefully",
+      "observe animals gently",
+      "do not disturb small animals",
+      "hold things tightly in wind",
+      "use calming actions",
+      "enjoy happy family moments",
+      "wait your turn",
+      "do not touch sockets",
+      "say sorry when you hurt someone",
+      "celebrate others",
+      "try another way when stuck",
+      "use time to get ready",
+      "match things before wearing",
+      "small help is still helpful",
+      "stay still for a good photo",
+      "kind actions make people happy",
+      "speak softly in quiet places",
+      "observe before answering",
+      "group objects to count better",
+      "eat slowly and calmly",
+      "try a small bite before saying no",
+      "trees can give shade",
+      "be patient with animals",
+      "notice changes in weather",
+      "calm down before trying again",
+      "comfort items can help",
+      "ask adults for high things",
+      "wear a seat belt",
+      "welcome new friends",
+      "use words to ask clearly",
+      "timers help us change activities",
+      "use tools that help your body feel calm",
+      "protect your skin outdoors",
+      "lists help us remember",
+      "cooking needs patience",
+      "choose what is important",
+      "practice helps speaking",
+      "compare objects carefully",
+      "think before speaking",
+      "try variety in food",
+      "notice small details in food",
+      "stay safe near water",
+      "living things change over time",
+      "some animals move slowly",
+      "mistakes help us learn",
+      "take small steps when shy",
+      "follow adults during emergencies",
+      "wear safety gear",
+      "be a good sport",
+      "taking turns is fair",
+      "balance fun and learning",
+      "checklists help memory",
+      "sorting makes cleanup easier",
+      "rules help the family work together",
+      "teamwork makes jobs easier",
+      "simple games can make waiting easier",
+      "experiments help us learn by observing",
+      "break hard words into parts",
+      "pictures can support speaking",
+      "new food can be tried in small steps",
+      "waiting can make a task safer",
+      "objects can have different textures",
+      "wild animals need space",
+      "asking questions helps us learn",
+      "feelings can change with time",
+      "calming strategies help the body",
+      "wait safely near trains",
+      "tell adults about danger",
+      "talking can solve problems",
+      "show gratitude when people are kind"
+    ]
+  }
+}</script>
+<script>
+const DATA = JSON.parse(document.getElementById("appData").textContent);
+const TOPICS = DATA.topics;
+const POOLS = DATA.pools;
+const STORAGE_KEY = "ryan100ReadingProgressV1";
+let state = {
+  mode:"home",
+  level:"all",
+  category:"all",
+  search:"",
+  topicIndex:0,
+  questionIndex:0,
+  score:0,
+  questions:[],
+  fontScale:Number(localStorage.getItem("ryan100FontScale") || 1)
+};
+document.documentElement.style.setProperty("--fontScale", state.fontScale);
+const screen = document.getElementById("screen");
+const parentModal = document.getElementById("parentModal");
+
+function progress() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"attempts":[],"completed":{}}'); }
+  catch(e) { return {attempts:[], completed:{}}; }
+}
+function saveProgress(p) { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); }
+function stats() {
+  const p = progress(), attempts = p.attempts || [];
+  const correct = attempts.filter(a=>a.correct).length;
+  return {
+    total: attempts.length,
+    correct,
+    pct: attempts.length ? Math.round(correct / attempts.length * 100) : 0,
+    completed: Object.keys(p.completed || {}).length
+  };
+}
+function speak(text, rate=.82) {
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(String(text));
+  u.lang = "en-SG"; u.rate = rate; u.pitch = 1.04; u.volume = 1;
+  const voices = speechSynthesis.getVoices();
+  const v = voices.find(v => /English|Samantha|Daniel|Karen|Google|Microsoft/i.test(v.name) && /en/i.test(v.lang));
+  if(v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+function clean(s) { return String(s).replace(/[“”]/g,'"').replace(/[^\w\s']/g,"").trim(); }
+function wrapWords(sentence) {
+  const words = clean(sentence).split(/\s+/).filter(Boolean);
+  return words.map(w=>`<span class="tapWord">${w}</span>`).join(" ") + ".";
+}
+function titleLevel(level) {
+  return ({1:"Tiny Steps",2:"Easy Reader",3:"Growing Reader",4:"Longer Reader",5:"Challenge Reader"})[level] || "All Levels";
+}
+function passage(t) {
+  if(t.level <= 2) return [
+    `Ryan is ${t.setting}.`,
+    `${t.problem}.`,
+    `Ryan ${t.action}.`,
+    `${t.result}.`,
+    `Ryan learns to ${t.lesson}.`
+  ];
+  if(t.level <= 4) return [
+    `Ryan is ${t.setting}.`,
+    `${t.problem}.`,
+    `Ryan ${t.action}.`,
+    `${t.result}.`,
+    `This helps Ryan learn to ${t.lesson}.`
+  ];
+  return [
+    `Ryan is ${t.setting}.`,
+    `${t.problem}.`,
+    `Ryan ${t.action}, so he can solve the problem in a calm way.`,
+    `${t.result}.`,
+    `The main lesson is to ${t.lesson}.`
+  ];
+}
+function pickDistractors(pool, answer, n=3) {
+  const arr = pool.filter(x => x !== answer);
+  const seed = clean(answer).length + answer.charCodeAt(0);
+  const sorted = arr.map((x,i)=>[x, (i*37 + seed*17) % 997]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  return sorted.slice(0,n);
+}
+function shuffle(arr, seedText) {
+  let a = arr.slice();
+  let seed = [...clean(seedText)].reduce((s,ch)=>s+ch.charCodeAt(0), 0) || 7;
+  for(let i=a.length-1;i>0;i--) {
+    seed = (seed * 9301 + 49297) % 233280;
+    const j = seed % (i+1);
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function makeQuestions(t) {
+  const qs = [
+    {type:"where", prompt:"Where is Ryan?", answer:t.setting, pool:POOLS.settings, feedback:`Ryan is ${t.setting}.`},
+    {type:"first", prompt:"What happened at first?", answer:t.problem, pool:POOLS.problems, feedback:t.problem + "."},
+    {type:"action", prompt:"What did Ryan do?", answer:t.action, pool:POOLS.actions, feedback:`Ryan ${t.action}.`},
+    {type:"result", prompt:"What happened at the end?", answer:t.result, pool:POOLS.results, feedback:t.result + "."},
+    {type:"lesson", prompt:"What did Ryan learn?", answer:t.lesson, pool:POOLS.lessons, feedback:`Ryan learns to ${t.lesson}.`}
+  ];
+  return qs.map(q => ({...q, choices: shuffle([q.answer, ...pickDistractors(q.pool, q.answer, 3)], q.prompt + q.answer)}));
+}
+function filteredTopics() {
+  return TOPICS.filter(t => 
+    (state.level === "all" || String(t.level) === String(state.level)) &&
+    (state.category === "all" || t.category === state.category) &&
+    (state.search.trim() === "" || (t.title + " " + t.category + " " + t.lesson + " " + t.problem).toLowerCase().includes(state.search.toLowerCase()))
+  );
+}
+function renderHome() {
+  const st = stats();
+  const cats = [...new Set(TOPICS.map(t=>t.category))];
+  const list = filteredTopics();
+  screen.innerHTML = `
+    <div class="grid homeGrid">
+      <section class="card hero">
+        <div>
+          <span class="pill">100 topics</span><span class="pill">500 questions</span><span class="pill">Auto-next</span><span class="pill">Read aloud</span>
+          <h2>Choose one topic and start reading.</h2>
+          <p class="muted" style="font-size:1.18rem;line-height:1.5;margin:0">Designed for short daily practice. Each topic has a passage, vocabulary, five comprehension questions, and speaking practice.</p>
+          <div class="progressWrap"><div class="bar" style="width:${st.completed}%"></div></div>
+          <div class="stats">
+            <div class="stat"><strong>${st.completed}/100</strong><span class="muted">Topics done</span></div>
+            <div class="stat"><strong>${st.pct}%</strong><span class="muted">Accuracy</span></div>
+            <div class="stat"><strong>${st.total}</strong><span class="muted">Answers</span></div>
+          </div>
+        </div>
+        <div class="mascot">🧒🏻📚</div>
+      </section>
+      <section class="card">
+        <h2>Practice Flow</h2>
+        <p><span class="pill">1</span> Listen to the passage</p>
+        <p><span class="pill">2</span> Tap hard words</p>
+        <p><span class="pill">3</span> Answer 5 questions</p>
+        <p><span class="pill">4</span> Say 2–3 sentences aloud</p>
+        <button class="btn primary" id="randomBtn">Start Random Topic</button>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:18px">
+      <div class="topbar">
+        <div>
+          <h2>Topic Library</h2>
+          <p class="muted" style="margin:0">Showing ${list.length} of 100 topics.</p>
+        </div>
+        <button class="btn teal" id="resumeBtn">Resume Next Topic</button>
+      </div>
+      <div class="filters">
+        <input class="input" id="searchBox" placeholder="Search topics, e.g. school, safety, food..." value="${state.search.replace(/"/g,'&quot;')}"/>
+        <select class="select" id="levelSelect">
+          <option value="all">All levels</option>
+          ${[1,2,3,4,5].map(l=>`<option value="${l}" ${String(state.level)===String(l)?"selected":""}>${titleLevel(l)}</option>`).join("")}
+        </select>
+        <select class="select" id="catSelect">
+          <option value="all">All categories</option>
+          ${cats.map(c=>`<option value="${c}" ${state.category===c?"selected":""}>${c}</option>`).join("")}
+        </select>
+      </div>
+      <div class="topicGrid">
+        ${list.map(t=>{
+          const done = progress().completed?.[t.id];
+          return `<button class="topicCard" data-id="${t.id}">
+            <div class="topicEmoji">${t.emoji}</div>
+            <b>${String(t.num).padStart(3,"0")}. ${t.title}</b>
+            <div class="muted">${titleLevel(t.level)} • ${t.category}</div>
+            <div style="margin-top:8px">${done ? "✅ Completed" : "Start practice"}</div>
+          </button>`;
+        }).join("")}
+      </div>
+    </section>
+  `;
+  document.getElementById("searchBox").oninput = e => { state.search = e.target.value; renderHome(); };
+  document.getElementById("levelSelect").onchange = e => { state.level = e.target.value; renderHome(); };
+  document.getElementById("catSelect").onchange = e => { state.category = e.target.value; renderHome(); };
+  document.querySelectorAll(".topicCard").forEach(btn => btn.onclick = () => openTopic(btn.dataset.id));
+  document.getElementById("randomBtn").onclick = () => {
+    const list = filteredTopics();
+    const id = list[Math.floor(Math.random()*list.length)]?.id || TOPICS[0].id;
+    openTopic(id);
+  };
+  document.getElementById("resumeBtn").onclick = () => {
+    const p = progress();
+    const next = TOPICS.find(t => !p.completed?.[t.id]) || TOPICS[0];
+    openTopic(next.id);
+  };
+}
+function openTopic(id) {
+  const idx = TOPICS.findIndex(t => t.id === id);
+  state.topicIndex = idx >= 0 ? idx : 0;
+  state.questionIndex = 0;
+  state.score = 0;
+  state.questions = makeQuestions(TOPICS[state.topicIndex]);
+  renderTopic();
+}
+function currentTopic() { return TOPICS[state.topicIndex] || TOPICS[0]; }
+function renderTopic() {
+  const t = currentTopic();
+  const psg = passage(t);
+  screen.innerHTML = `
+    <section class="card readingGrid">
+      <div class="bigPic">${t.emoji}</div>
+      <div>
+        <div class="topbar">
+          <div>
+            <span class="pill">Topic ${String(t.num).padStart(3,"0")}</span>
+            <span class="pill">${titleLevel(t.level)}</span>
+            <span class="pill">${t.category}</span>
+            <h2>${t.title}</h2>
+          </div>
+          <button class="btn small" id="homeBtn">Home</button>
+        </div>
+        <div class="passage" id="passage">
+          ${psg.map((s,i)=>`<span class="sentence" data-i="${i}">${wrapWords(s)}</span>`).join("")}
+        </div>
+        <div class="vocabGrid">
+          ${t.vocab.map(v=>`<div class="vocab" data-say="${v.word}. ${v.meaning}"><b>${v.word}</b><br><span class="muted">${v.meaning}</span></div>`).join("")}
+        </div>
+        <div class="controls" style="justify-content:flex-start;margin-top:18px">
+          <button class="btn primary" id="readBtn">🔊 Read to me</button>
+          <button class="btn teal" id="startQuiz">Start Questions</button>
+          <button class="btn sun" id="speakPractice">🎙️ Speak Practice</button>
+        </div>
+      </div>
+    </section>
+  `;
+  document.getElementById("homeBtn").onclick = renderHome;
+  document.getElementById("readBtn").onclick = () => readPassage(psg);
+  document.getElementById("startQuiz").onclick = () => { state.questionIndex=0; state.score=0; state.questions=makeQuestions(t); renderQuestion(); };
+  document.getElementById("speakPractice").onclick = renderSpeak;
+  document.querySelectorAll(".tapWord").forEach(el => el.onclick = () => speak(el.textContent, .78));
+  document.querySelectorAll(".vocab").forEach(el => el.onclick = () => speak(el.dataset.say, .78));
+}
+function readPassage(psg) {
+  const els = [...document.querySelectorAll(".sentence")];
+  let i = 0;
+  function next() {
+    els.forEach(e=>e.classList.remove("highlight"));
+    if(i >= psg.length) return;
+    els[i].classList.add("highlight");
+    speak(psg[i], .76);
+    const wait = Math.max(1700, psg[i].length * 72);
+    i++;
+    setTimeout(next, wait);
+  }
+  next();
+}
+function renderQuestion() {
+  const t = currentTopic();
+  const q = state.questions[state.questionIndex];
+  const pct = Math.round(state.questionIndex / state.questions.length * 100);
+  screen.innerHTML = `
+    <section class="card">
+      <div class="topbar">
+        <div>
+          <span class="pill">${t.emoji} ${t.title}</span>
+          <span class="pill">Question ${state.questionIndex+1}/${state.questions.length}</span>
+        </div>
+        <button class="btn small" id="storyBtn">Story</button>
+      </div>
+      <div class="progressWrap"><div class="bar" style="width:${pct}%"></div></div>
+      <h2 class="qPrompt">${q.prompt}</h2>
+      <div class="choices">
+        ${q.choices.map(c=>`<button class="choice" data-choice="${c}">${c}</button>`).join("")}
+      </div>
+      <div class="feedback" id="feedback">Tap the best answer.</div>
+    </section>
+  `;
+  document.getElementById("storyBtn").onclick = renderTopic;
+  speak(q.prompt, .8);
+  document.querySelectorAll(".choice").forEach(btn => btn.onclick = () => answerQuestion(btn, q, t));
+}
+function answerQuestion(btn, q, t) {
+  const selected = btn.dataset.choice;
+  const correct = selected === q.answer;
+  document.querySelectorAll(".choice").forEach(b => {
+    b.disabled = true;
+    if(b.dataset.choice === q.answer) b.classList.add("correct");
+  });
+  if(!correct) btn.classList.add("wrong");
+  const fb = document.getElementById("feedback");
+  fb.className = "feedback " + (correct ? "good" : "bad");
+  fb.innerHTML = correct ? `✅ Correct!<br>${q.feedback}` : `Good try. The answer is <b>${q.answer}</b>.<br>${q.feedback}`;
+  if(correct) state.score++;
+  const p = progress();
+  p.attempts = p.attempts || [];
+  p.attempts.push({
+    time:new Date().toISOString(),
+    topicId:t.id, topicNum:t.num, title:t.title, level:t.level, category:t.category,
+    question:q.prompt, selected, answer:q.answer, correct
+  });
+  if(p.attempts.length > 1200) p.attempts = p.attempts.slice(-1200);
+  saveProgress(p);
+  speak((correct ? "Correct. " : `Good try. The answer is ${q.answer}. `) + q.feedback, .8);
+  setTimeout(() => {
+    state.questionIndex++;
+    if(state.questionIndex >= state.questions.length) renderComplete();
+    else renderQuestion();
+  }, correct ? 1900 : 3000);
+}
+function renderComplete() {
+  const t = currentTopic();
+  const total = state.questions.length;
+  const pct = Math.round(state.score / total * 100);
+  const p = progress();
+  p.completed = p.completed || {};
+  p.completed[t.id] = {time:new Date().toISOString(), score:state.score, total, title:t.title, num:t.num, level:t.level, category:t.category};
+  saveProgress(p);
+  screen.innerHTML = `
+    <section class="card" style="text-align:center">
+      <div class="mascot">${pct >= 80 ? "🏆" : pct >= 60 ? "🎉" : "💪"}</div>
+      <h2>Topic Complete!</h2>
+      <p class="stars">${pct >= 90 ? "⭐⭐⭐" : pct >= 60 ? "⭐⭐" : "⭐"}</p>
+      <p style="font-size:1.5rem"><b>${state.score}</b> correct out of <b>${total}</b></p>
+      <p class="muted" style="font-size:1.15rem">Topic ${String(t.num).padStart(3,"0")}: ${t.title}</p>
+      <div class="controls" style="justify-content:center;margin-top:18px">
+        <button class="btn sun" id="speakBtn">Speak Practice</button>
+        <button class="btn teal" id="againBtn">Try Again</button>
+        <button class="btn primary" id="nextBtn">Next Topic</button>
+        <button class="btn" id="homeBtn">Home</button>
+      </div>
+    </section>
+  `;
+  speak(`Topic complete. You got ${state.score} out of ${total}.`, .8);
+  document.getElementById("speakBtn").onclick = renderSpeak;
+  document.getElementById("againBtn").onclick = () => { state.questionIndex=0; state.score=0; state.questions=makeQuestions(t); renderQuestion(); };
+  document.getElementById("nextBtn").onclick = () => {
+    state.topicIndex = (state.topicIndex + 1) % TOPICS.length;
+    state.questionIndex=0; state.score=0; state.questions=makeQuestions(currentTopic());
+    renderTopic();
+  };
+  document.getElementById("homeBtn").onclick = renderHome;
+}
+function renderSpeak() {
+  const t = currentTopic();
+  const lines = [
+    `Ryan is ${t.setting}.`,
+    `Ryan ${t.action}.`,
+    `Ryan learns to ${t.lesson}.`
+  ];
+  let i = 0;
+  screen.innerHTML = `
+    <section class="card">
+      <div class="topbar">
+        <div>
+          <span class="pill">🎙️ Speak Practice</span>
+          <h2>${t.title}</h2>
+        </div>
+        <button class="btn small" id="backBtn">Story</button>
+      </div>
+      <div class="feedback" style="font-size:1.2rem">Listen first. Then Ryan says the sentence. Parent can tap “Good Speaking”.</div>
+      <h2 class="qPrompt" id="speakLine" style="margin-top:18px">${lines[i]}</h2>
+      <div class="controls" style="justify-content:flex-start">
+        <button class="btn primary" id="listenBtn">🔊 Listen</button>
+        <button class="btn sun" id="goodBtn">Parent: Good Speaking</button>
+        <button class="btn teal" id="nextLine">Next Sentence</button>
+      </div>
+      <div class="feedback" id="speakFeedback">Clear words are more important than speed.</div>
+    </section>
+  `;
+  function update() { document.getElementById("speakLine").textContent = lines[i]; }
+  document.getElementById("backBtn").onclick = renderTopic;
+  document.getElementById("listenBtn").onclick = () => speak(lines[i], .72);
+  document.getElementById("goodBtn").onclick = () => {
+    const fb = document.getElementById("speakFeedback");
+    fb.className = "feedback good";
+    fb.textContent = "✅ Nice speaking. Try one more sentence.";
+    speak("Nice speaking.", .76);
+  };
+  document.getElementById("nextLine").onclick = () => {
+    i = (i + 1) % lines.length; update(); speak(lines[i], .72);
+  };
+  speak(lines[i], .72);
+}
+function renderParent() {
+  const p = progress();
+  const st = stats();
+  const recent = (p.attempts || []).slice(-30).reverse();
+  const byLevel = [1,2,3,4,5].map(l => {
+    const done = Object.values(p.completed || {}).filter(x => Number(x.level) === l).length;
+    return `<div class="stat"><strong>${done}/20</strong><span class="muted">${titleLevel(l)}</span></div>`;
+  }).join("");
+  document.getElementById("parentContent").innerHTML = `
+    <div class="stats">
+      <div class="stat"><strong>${st.completed}/100</strong><span class="muted">Topics completed</span></div>
+      <div class="stat"><strong>${st.pct}%</strong><span class="muted">Accuracy</span></div>
+      <div class="stat"><strong>${st.total}</strong><span class="muted">Answers</span></div>
+    </div>
+    <h3 style="margin-top:18px">Completed by Level</h3>
+    <div class="stats">${byLevel}</div>
+    <div class="controls" style="justify-content:flex-start;margin:18px 0">
+      <button class="btn teal" id="exportBtn">Export CSV</button>
+      <button class="btn sun" id="resetBtn">Reset Progress</button>
+    </div>
+    <h3>Recent Answers</h3>
+    <table>
+      <thead><tr><th>Time</th><th>Topic</th><th>Question</th><th>Answer</th><th>Result</th></tr></thead>
+      <tbody>
+        ${recent.map(a=>`<tr><td>${new Date(a.time).toLocaleString()}</td><td>${String(a.topicNum).padStart(3,"0")}. ${a.title}</td><td>${a.question}</td><td>${a.selected}</td><td>${a.correct ? "✅" : "❌"}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">No answers yet.</td></tr>`}
+      </tbody>
+    </table>
+    <h3 style="margin-top:18px">Recommended daily use</h3>
+    <p class="muted" style="line-height:1.55">Do 1–3 topics per day. Let Ryan listen first, tap difficult words, answer without rushing, then say the three speaking sentences. Repeat weak topics until he can answer confidently.</p>
+  `;
+  document.getElementById("exportBtn").onclick = exportCSV;
+  document.getElementById("resetBtn").onclick = () => {
+    if(confirm("Reset all progress on this device?")) {
+      localStorage.removeItem(STORAGE_KEY);
+      renderParent(); renderHome();
+    }
+  };
+}
+function exportCSV() {
+  const p = progress();
+  const rows = [["time","topic_number","level","category","title","question","selected","answer","correct"], ...(p.attempts || []).map(a => [a.time,a.topicNum,a.level,a.category,a.title,a.question,a.selected,a.answer,a.correct])];
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], {type:"text/csv"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "ryan-100-reading-progress.csv"; a.click();
+  URL.revokeObjectURL(url);
+}
+document.getElementById("parentBtn").onclick = () => { renderParent(); parentModal.classList.add("show"); };
+document.getElementById("closeParent").onclick = () => parentModal.classList.remove("show");
+parentModal.addEventListener("click", e => { if(e.target === parentModal) parentModal.classList.remove("show"); });
+document.getElementById("fontBtn").onclick = () => {
+  state.fontScale = state.fontScale >= 1.25 ? .95 : +(state.fontScale + .1).toFixed(2);
+  localStorage.setItem("ryan100FontScale", state.fontScale);
+  document.documentElement.style.setProperty("--fontScale", state.fontScale);
+};
+document.getElementById("fullBtn").onclick = () => {
+  if(!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  else if(document.exitFullscreen) document.exitFullscreen();
+};
+if("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
+renderHome();
+</script>
+</body>
+</html>
